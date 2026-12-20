@@ -16,6 +16,11 @@ from pydantic import BaseModel
 from google import genai
 from google.genai import types
 
+try:
+    from rapidfuzz import fuzz
+except Exception:
+    fuzz = None
+
 app = FastAPI(title="Samsonite India Shopping Assistant")
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -563,6 +568,13 @@ def search_products(
         if keyword and keyword.lower() in item.get("name", "").lower():
             lex_score += 2.5
 
+        fuzzy_score = 0.0
+        if fuzz and query_summary:
+            target = f"{item.get('name', '')} {item.get('collection', '')} {item.get('sku', '')}".strip()
+            ratio = fuzz.WRatio(query_summary.lower(), target.lower())
+            if ratio >= 60:
+                fuzzy_score = (ratio / 100.0) * 2.0
+
         emb_score = 0.0
         if query_vec:
             doc_vec = EMBEDDINGS_CACHE.get(entry["cache_key"])
@@ -611,7 +623,7 @@ def search_products(
         if nstock and not item.get("in_stock", True):
             hard_mismatch = True
 
-        total_score = lex_score + emb_score + hf_bonus + facet_score
+        total_score = lex_score + fuzzy_score + emb_score + hf_bonus + facet_score
         if int(item.get("discount_pct") or 0) > 0 and (ndisc or "sale" in query_tokens or "deal" in query_tokens):
             total_score += 0.8
 

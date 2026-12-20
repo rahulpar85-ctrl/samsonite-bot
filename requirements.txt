@@ -4,3 +4,4 @@ pydantic
 google-genai
 requests
 beautifulsoup4
+rapidfuzz
