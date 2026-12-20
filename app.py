@@ -42,35 +42,89 @@ CRAWL_HEADERS = {
 }
 
 # ---------------------------------------------------------
-# 1. Store Info, Offers, Discounts & Policies
+# 1. Complete Website Info (Support, Company, Account, Legal)
 # ---------------------------------------------------------
 STORE_INFO = {
     "official_website": "https://www.samsonite.in/",
+    "fake_website_alert": (
+        "ALERT: www.samsonite.in is the ONLY official Samsonite website in India. "
+        "Beware of fake websites and fraudulent discount claims."
+    ),
+    "why_shop_with_us": {
+        "official_website": "The largest online selection of official Samsonite luggage, backpacks, bags, and travel accessories.",
+        "standard_delivery": "Standard delivery within 5 working days across India.",
+        "secure_payment": "Secure Socket Layer (SSL) encryption makes every transaction safe and reliable.",
+        "full_collection": "One-stop shop for exploring the complete Samsonite collection online.",
+    },
     "categories": [
+        "New Arrivals",
         "Luggage (Hard & Soft, Cabin, Medium, Large, Trunks)",
-        "Backpacks (Laptop & Travel)",
-        "Duffle Bags & Wheeled Duffles",
-        "Accessories (Wash Bags, Luggage Covers)",
-        "Special Editions (Harry Potter x Samsonite, Batman x Samsonite)",
+        "Backpacks (Laptop & Business Travel)",
+        "Bags (Duffle Bags, Wheeled Duffles, Everyday Bags)",
+        "Accessories (Wash Bags, Luggage Covers, Travel Essentials)",
+        "Personalisation",
+        "Special Editions (Harry Potter x Samsonite)",
     ],
     "offers_and_discounts": [
         "10% OFF Cart Offer: Shop for more than ₹15,000 and get 10% off the bill value (valid on samsonite.in only; not applicable on already-discounted items; no partial returns; cannot be clubbed with other coupons).",
-        "Ultima Loyalty Program: Flat 5% discount on non-discounted products.",
+        "Loyalty Program (Ultima): Flat 5% discount on non-discounted products.",
         "Instant Markdowns: Up to 20% off on select items.",
-        "Free Shipping: Free standard shipping on all orders (*T&C apply).",
+        "Free Shipping: Free shipping on all orders (*T&C apply).",
     ],
-    "delivery": "Standard delivery within 5 working days across India.",
-    "returns": "7-day return policy for unused domestic orders in original packaging with tags & invoice. Free courier pickup; refunds in 10-15 working days. Exchanges are not available on website orders.",
-    "customer_care": {
-        "phone": "+91 9370954059 (Mon-Sun, 10 AM - 9 PM)",
-        "warranty_email": "service@samsonite.com",
-        "orders_returns_email": "ecomservice.in@samsonite.com",
-        "corporate_orders_email": "CorporateSales.India@samsonite.com",
+    "support_and_faqs": {
+        "delivery_and_shipping": "Free shipping on all orders (*T&C apply). Standard delivery within 5 working days.",
+        "returns_and_exchanges": (
+            "7-day return policy for unused domestic orders in original packaging with tags & invoice. "
+            "Free courier pickup; refunds processed in 10–15 working days. Exchanges are not available on website orders."
+        ),
+        "warranty": "Official Samsonite global/limited warranty applies (varies by collection, e.g., 1 to 10 years). Email service@samsonite.com for warranty or repair assistance.",
+        "contact_us": {
+            "phone": "+91 9370954059 (Monday to Sunday, 10:00 AM – 9:00 PM)",
+            "warranty_and_service_email": "service@samsonite.com",
+            "order_tracking_and_returns_email": "ecomservice.in@samsonite.com",
+            "corporate_and_bulk_orders_email": "CorporateSales.India@samsonite.com",
+            "registered_address": "Samsonite South Asia Pvt. Ltd., Gat No. 159 to 163, Gonde, Nashik - 422403, Maharashtra",
+            "corporate_office": "402 Ackruti Star, Central Road, MIDC, Andheri (East), Mumbai - 400093, Maharashtra",
+        },
+        "fake_website_alert": "Only trust www.samsonite.in for official online purchases in India.",
+    },
+    "our_company": {
+        "about_samsonite": "Global leader in travel luggage, backpacks, bags, and accessories since 1910, focused on durability, innovation, and style.",
+        "careers": "Explore job openings and career opportunities under 'Careers' in the Samsonite India website footer.",
+        "investor_relations": "Corporate and investor information is available via the 'Investor Relations' section on samsonite.in.",
+        "store_and_service_centre_locator": "Find authorized Samsonite retail stores and repair service centres across India using the Store & Service Centre Locator on samsonite.in.",
+        "sustainability": "Samsonite's 'Our Responsible Journey' focuses on recycled materials (such as Recyclex PET fabrics), product longevity, and repairability.",
+    },
+    "account": {
+        "sign_in_and_register": "Create an account or log in on samsonite.in to manage orders, wishlists, and faster checkout.",
+        "track_order": "Track your shipment anytime via the 'Track Order' link on samsonite.in or email ecomservice.in@samsonite.com.",
+        "loyalty_program": "Join the Samsonite Loyalty Program (Ultima) for member perks and flat 5% off non-discounted items.",
+        "mailing_list": "Subscribe to the Samsonite India newsletter on the website to get updates on new arrivals and exclusive promotions.",
+    },
+    "follow_us": {
+        "social_channels": ["Facebook", "Instagram", "X (Twitter)", "YouTube", "LinkedIn"],
+        "hashtag": "#Samsonite",
+        "samsonite_journals": [
+            "Lightweight Travel",
+            "Backpacks for Business Professionals",
+            "The Art of Packing",
+            "The Best Bags for Every Travel Need",
+            "Your Business Look & Your Backpack Look",
+        ],
+    },
+    "legal_and_policies": {
+        "available_pages": [
+            "Terms and Conditions",
+            "Privacy Policy",
+            "Personal Information Collection Statement",
+            "Site Map",
+        ],
+        "copyright": "Copyright © 2026 Samsonite IP Holdings S.àr.l. All rights reserved.",
     },
 }
 
 # ---------------------------------------------------------
-# 2. Default Fallback Catalog (Replaced Automatically After Sync)
+# 2. Default Fallback Catalog (Replaced Automatically by catalog.json)
 # ---------------------------------------------------------
 CATALOG = [
     {
@@ -165,7 +219,7 @@ CATALOG = [
     },
 ]
 
-# Auto-load previously synced full catalog if catalog.json exists
+# Auto-load synced full catalog if catalog.json exists
 if os.path.exists(CATALOG_FILE):
     try:
         with open(CATALOG_FILE, "r", encoding="utf-8") as f:
@@ -182,7 +236,7 @@ FILLER_WORDS = {"range", "collection", "series", "edition", "bag", "bags", "lugg
 
 
 # ---------------------------------------------------------
-# 3. Built-in Deep Website Crawler (All Categories & Pages)
+# 3. Built-in Website Crawler (Fallback Sync)
 # ---------------------------------------------------------
 def _parse_price(text: str) -> int:
     if not text:
@@ -344,7 +398,7 @@ def _norm_cat(cat: Optional[str]) -> Optional[str]:
 
 
 def get_store_info(topic: Optional[str] = None) -> dict:
-    """Get Samsonite India official store details: categories, offers, discounts, delivery, returns, and customer care."""
+    """Get Samsonite India official store details: support/FAQs, shipping, returns, warranty, company info, account, social channels, offers, and legal policies."""
     return STORE_INFO
 
 
@@ -456,8 +510,8 @@ SYSTEM_INSTRUCTION = (
     "You are the official shopping assistant for Samsonite India (www.samsonite.in). "
     "1. Call `search_products(session_id=...)` for any product, category, price, or collection request. "
     "2. If `exact_match` is False, politely mention there is no exact match and highlight the closest options shown below. "
-    "3. Call `get_store_info` for offers, discounts, delivery, returns, or customer care. "
-    "4. Keep your text reply short (1-2 sentences) because visual product cards with images, prices, and direct links appear automatically below your message."
+    "3. Call `get_store_info` for Support/FAQs, delivery, returns, warranty, contact info, fake website alerts, company info, careers, store locator, sustainability, account/track order, loyalty program, social channels, or legal policies. "
+    "4. Keep your text reply crisp and helpful (1-2 sentences for product searches) because visual product cards appear automatically below your message."
 )
 
 
@@ -475,173 +529,202 @@ def get_or_create_chat(session_id: str):
 
 
 # ---------------------------------------------------------
-# 5. Colorful & Interactive Chat UI (+ Sync Website Button)
+# 5. Samsonite India Official Theme UI (Black / Charcoal / White)
 # ---------------------------------------------------------
 HTML_PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samsonite India Assistant</title>
+  <title>Samsonite India | Official Assistant</title>
   <style>
-    * { box-sizing: border-box; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
     body {
       margin: 0;
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      background: #141414;
       display: flex; justify-content: center; align-items: center; height: 100vh; padding: 12px;
+      color: #111111;
     }
     .chat-box {
-      width: 100%; max-width: 660px; height: 92vh; max-height: 800px;
-      background: #ffffff; border-radius: 20px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      width: 100%; max-width: 680px; height: 93vh; max-height: 820px;
+      background: #ffffff; border: 1px solid #2b2b2b;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
+    .alert-strip {
+      background: #000000; color: #d4d4d4; font-size: 10.5px; letter-spacing: 0.4px;
+      text-align: center; padding: 6px 12px; border-bottom: 1px solid #262626;
+    }
     .header {
-      background: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 55%, #7c3aed 100%);
-      color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #1c1c1c; color: #ffffff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid #333333;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.2);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-logo {
+      font-size: 19px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+      color: #ffffff; margin: 0;
     }
-    .header h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
-    .header small { font-size: 11px; opacity: 0.9; }
+    .brand-sub { font-size: 11px; color: #a3a3a3; letter-spacing: 0.6px; text-transform: uppercase; }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .sync-btn {
-      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: transparent; color: #ffffff; border: 1px solid #525252;
+      padding: 6px 11px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; cursor: pointer; transition: 0.2s;
     }
-    .sync-btn:hover { background: rgba(255,255,255,0.3); }
+    .sync-btn:hover { background: #333333; border-color: #ffffff; }
     .cart-btn {
-      background: #fbbf24; color: #111827; border: none; padding: 7px 13px;
-      border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #ffffff; color: #111111; border: 1px solid #ffffff; padding: 6px 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer;
     }
+    .cart-btn:hover { background: #e5e5e5; }
 
     .chips-bar {
       display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto;
-      background: #f8fafc; border-bottom: 1px solid #e2e8f0; scrollbar-width: none;
+      background: #f5f5f5; border-bottom: 1px solid #e5e5e5; scrollbar-width: none;
     }
     .chips-bar::-webkit-scrollbar { display: none; }
     .chip {
-      flex-shrink: 0; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      flex-shrink: 0; border: 1px solid #d4d4d4; background: #ffffff; color: #1a1a1a;
+      padding: 6px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; cursor: pointer; transition: 0.2s;
     }
-    .chip:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
-    .chip.hp { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    .chip.hp:hover { background: #d97706; color: #fff; }
+    .chip:hover { background: #111111; color: #ffffff; border-color: #111111; }
 
     .messages {
-      flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column;
-      gap: 12px; background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 14px; background: #fafafa;
     }
     .msg {
-      max-width: 86%; padding: 11px 15px; border-radius: 16px;
-      font-size: 14px; line-height: 1.5; word-wrap: break-word;
+      max-width: 86%; padding: 12px 15px; font-size: 13.5px; line-height: 1.55; word-wrap: break-word;
     }
-    .user { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-bottom-right-radius: 4px; }
-    .bot { align-self: flex-start; background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
-    .bot a { color: #2563eb; font-weight: 600; }
+    .user {
+      align-self: flex-end; background: #1c1c1c; color: #ffffff;
+      border: 1px solid #1c1c1c;
+    }
+    .bot {
+      align-self: flex-start; background: #ffffff; color: #1a1a1a;
+      border: 1px solid #e5e5e5;
+    }
+    .bot a { color: #111111; font-weight: 700; text-decoration: underline; }
 
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; width: 100%; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; width: 100%; }
     .product-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;
-      display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(15,23,42,0.06); position: relative;
+      background: #ffffff; border: 1px solid #e5e5e5;
+      display: flex; flex-direction: column; position: relative; transition: border-color 0.2s;
     }
-    .product-card img { width: 100%; height: 145px; object-fit: contain; background: #ffffff; padding: 6px; display: block; }
+    .product-card:hover { border-color: #111111; }
+    .product-card img { width: 100%; height: 155px; object-fit: contain; background: #ffffff; padding: 10px; display: block; }
     .tag-left {
-      position: absolute; top: 8px; left: 8px; background: linear-gradient(90deg, #ef4444, #f97316);
-      color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      position: absolute; top: 8px; left: 8px; background: #b91c1c;
+      color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; padding: 3px 7px; text-transform: uppercase;
     }
     .tag-right {
-      position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      background: #dcfce7; color: #166534;
+      position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 600;
+      padding: 3px 7px; background: #f5f5f5; color: #1a1a1a; border: 1px solid #d4d4d4; text-transform: uppercase;
     }
 
-    .product-info { padding: 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; border-top: 1px solid #f1f5f9; }
-    .product-name { font-size: 13px; font-weight: 700; color: #0f172a; text-decoration: none; }
-    .product-name:hover { color: #4f46e5; text-decoration: underline; }
-    .product-meta { font-size: 11.5px; color: #475569; line-height: 1.4; }
-    .product-price { font-size: 15px; font-weight: 800; color: #4f46e5; margin-top: 2px; }
-    .product-mrp { font-size: 12px; color: #94a3b8; text-decoration: line-through; margin-left: 6px; font-weight: 500; }
+    .product-info { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; border-top: 1px solid #f0f0f0; }
+    .product-name {
+      font-size: 12.5px; font-weight: 700; color: #111111; text-decoration: none;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .product-name:hover { text-decoration: underline; }
+    .product-meta { font-size: 11.5px; color: #525252; line-height: 1.45; }
+    .product-price { font-size: 14.5px; font-weight: 700; color: #111111; margin-top: 2px; }
+    .product-mrp { font-size: 12px; color: #8c8c8c; text-decoration: line-through; margin-left: 6px; font-weight: 400; }
     .product-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
     .btn-cart {
-      flex: 1; background: linear-gradient(90deg, #1d4ed8, #4f46e5); color: #fff;
-      border: none; padding: 7px 8px; border-radius: 8px; font-size: 11.5px; cursor: pointer; font-weight: 600;
+      flex: 1; background: #1c1c1c; color: #ffffff; border: 1px solid #1c1c1c;
+      padding: 8px 6px; font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase;
+      cursor: pointer; font-weight: 600;
     }
+    .btn-cart:hover { background: #000000; }
     .btn-view {
-      flex: 1; background: #eef2ff; color: #3730a3; text-decoration: none; padding: 7px 8px;
-      border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center;
+      flex: 1; background: #ffffff; color: #111111; border: 1px solid #111111;
+      text-decoration: none; padding: 8px 6px; font-size: 11px; letter-spacing: 0.4px;
+      text-transform: uppercase; font-weight: 600; text-align: center;
     }
+    .btn-view:hover { background: #f5f5f5; }
 
-    .input-bar { display: flex; padding: 12px 14px; border-top: 1px solid #e2e8f0; gap: 8px; background: #fff; }
-    .input-bar input { flex: 1; padding: 11px 15px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; }
-    .input-bar input:focus { border-color: #4f46e5; }
-    .input-bar button {
-      background: linear-gradient(90deg, #2563eb, #7c3aed); color: #fff; border: none;
-      padding: 0 20px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px;
+    .input-bar { display: flex; padding: 12px 14px; border-top: 1px solid #e5e5e5; gap: 8px; background: #ffffff; }
+    .input-bar input {
+      flex: 1; padding: 11px 14px; border: 1px solid #cccccc; font-size: 13.5px; outline: none;
     }
+    .input-bar input:focus { border-color: #111111; }
+    .input-bar button {
+      background: #1c1c1c; color: #ffffff; border: none; padding: 0 22px;
+      font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; font-size: 12px;
+    }
+    .input-bar button:hover { background: #000000; }
 
     .cart-modal {
-      display: none; position: absolute; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65);
       justify-content: center; align-items: center; z-index: 20; padding: 16px;
     }
     .cart-modal.open { display: flex; }
-    .cart-panel { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 18px; }
-    .cart-panel h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; }
-    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; }
-    .cart-total { font-size: 15px; font-weight: 800; color: #4f46e5; margin-top: 12px; display: flex; justify-content: space-between; }
-    .offer-banner { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 12px; background: #ecfdf5; color: #065f46; font-weight: 600; }
-    .cart-footer { display: flex; gap: 8px; margin-top: 14px; }
-    .btn-close { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer; }
-    .btn-checkout { flex: 1; padding: 9px; border-radius: 8px; background: #16a34a; color: #fff; font-weight: 700; text-decoration: none; text-align: center; }
+    .cart-panel { background: #ffffff; width: 100%; max-width: 400px; padding: 20px; border: 1px solid #1c1c1c; }
+    .cart-panel h2 {
+      margin: 0 0 14px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.8px;
+      display: flex; justify-content: space-between; border-bottom: 1px solid #e5e5e5; padding-bottom: 10px;
+    }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+    .cart-total { font-size: 15px; font-weight: 700; color: #111111; margin-top: 12px; display: flex; justify-content: space-between; }
+    .offer-banner { margin-top: 12px; padding: 9px 10px; font-size: 12px; background: #f5f5f5; color: #111111; border-left: 3px solid #111111; }
+    .cart-footer { display: flex; gap: 8px; margin-top: 16px; }
+    .btn-close {
+      flex: 1; padding: 10px; border: 1px solid #111111; background: #ffffff; color: #111111;
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-checkout {
+      flex: 1; padding: 10px; background: #1c1c1c; color: #ffffff; font-size: 11.5px;
+      font-weight: 700; text-transform: uppercase; text-decoration: none; text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="chat-box">
+    <div class="alert-strip">OFFICIAL SAMSONITE INDIA ASSISTANT &bull; WWW.SAMSONITE.IN &bull; FREE SHIPPING ON ALL ORDERS</div>
     <div class="header">
-      <div class="header-left">
-        <div class="avatar">🧳</div>
-        <div>
-          <h1>Samsonite India Assistant</h1>
-          <small id="catalogCount">Loaded: __COUNT__ products</small>
-        </div>
+      <div class="brand">
+        <div class="brand-logo">Samsonite</div>
+        <div class="brand-sub" id="catalogCount">Catalog: __COUNT__ Products</div>
       </div>
       <div class="header-actions">
-        <button class="sync-btn" id="syncBtn" onclick="syncWebsite()">🔄 Sync Site</button>
-        <button class="cart-btn" id="cartBadge" onclick="toggleCart()">🛒 Cart (0)</button>
+        <button class="sync-btn" id="syncBtn" onclick="syncWebsite()">Sync Site</button>
+        <button class="cart-btn" id="cartBadge" onclick="toggleCart()">Bag (0)</button>
       </div>
     </div>
 
     <div class="chips-bar">
-      <button class="chip hp" onclick="sendMessage('Show me Harry Potter range')">⚡ Harry Potter</button>
-      <button class="chip" onclick="sendMessage('Show all hard luggage')">🧳 Hard Luggage</button>
-      <button class="chip" onclick="sendMessage('Show all soft luggage')">👜 Soft Luggage</button>
-      <button class="chip" onclick="sendMessage('Show all backpacks')">🎒 Backpacks</button>
-      <button class="chip" onclick="sendMessage('Show all duffle bags')">🏋️ Duffles</button>
-      <button class="chip" onclick="sendMessage('Show discounted products')">🔥 Discounts</button>
-      <button class="chip" onclick="sendMessage('What offers and return policy do you have?')">🎁 Offers</button>
-      <button class="chip" onclick="sendMessage('Show all products')">📦 Show All</button>
+      <button class="chip" onclick="sendMessage('Show me Harry Potter range')">Harry Potter</button>
+      <button class="chip" onclick="sendMessage('Show all hard luggage')">Luggage</button>
+      <button class="chip" onclick="sendMessage('Show all backpacks')">Backpacks</button>
+      <button class="chip" onclick="sendMessage('Show all duffle bags')">Bags & Duffles</button>
+      <button class="chip" onclick="sendMessage('Show discounted products')">Offers & Sale</button>
+      <button class="chip" onclick="sendMessage('Tell me about warranty, returns and shipping')">Support / FAQs</button>
+      <button class="chip" onclick="sendMessage('How do I track my order or contact customer care?')">Track & Contact</button>
+      <button class="chip" onclick="sendMessage('Tell me about Samsonite company, stores and sustainability')">Our Company</button>
     </div>
 
     <div class="messages" id="messages">
-      <div class="msg bot">👋 Welcome to <strong>Samsonite India</strong>! Click <strong>🔄 Sync Site</strong> in the top bar anytime to pull every product from all pages of <strong>samsonite.in</strong>, then ask me anything!</div>
+      <div class="msg bot">Welcome to <strong>Samsonite India</strong>. Ask me about luggage, backpacks, duffles, offers, warranty, returns, order tracking, or store locations.</div>
     </div>
 
     <form class="input-bar" id="chatForm">
-      <input type="text" id="userInput" placeholder="Ask about Harry Potter, cabin bags, prices, offers..." required />
+      <input type="text" id="userInput" placeholder="Search luggage, backpacks, warranty, track order..." required />
       <button type="submit" id="sendBtn">Send</button>
     </form>
 
     <div class="cart-modal" id="cartModal">
       <div class="cart-panel">
-        <h2>Your Cart <span style="cursor:pointer" onclick="toggleCart()">✕</span></h2>
-        <div id="cartItems">Your cart is empty.</div>
+        <h2>Your Shopping Bag <span style="cursor:pointer" onclick="toggleCart()">✕</span></h2>
+        <div id="cartItems">Your bag is empty.</div>
         <div class="cart-total" id="cartTotal"></div>
         <div class="offer-banner" id="cartOffer"></div>
         <div class="cart-footer">
-          <button class="btn-close" onclick="toggleCart()">Continue Shopping</button>
-          <a class="btn-checkout" href="https://www.samsonite.in/cart/" target="_blank">Checkout →</a>
+          <button class="btn-close" onclick="toggleCart()">Continue</button>
+          <a class="btn-checkout" href="https://www.samsonite.in/cart/" target="_blank">Checkout</a>
         </div>
       </div>
     </div>
@@ -700,8 +783,8 @@ HTML_PAGE = """<!DOCTYPE html>
             </div>
             <div class="product-price">${priceText}</div>
             <div class="product-actions">
-              <button class="btn-cart" onclick="quickAdd('${p.sku}', '${p.name.replace(/'/g, "\\'")}')">+ Add to Cart</button>
-              <a class="btn-view" href="${p.url}" target="_blank">🔗 Open Link</a>
+              <button class="btn-cart" onclick="quickAdd('${p.sku}', '${p.name.replace(/'/g, "\\'")}')">Add to Bag</button>
+              <a class="btn-view" href="${p.url}" target="_blank">View Item</a>
             </div>
           </div>
         `;
@@ -714,18 +797,18 @@ HTML_PAGE = """<!DOCTYPE html>
 
     async function syncWebsite() {
       syncBtn.disabled = true;
-      syncBtn.textContent = "⏳ Syncing...";
-      const statusMsg = addMsg("🔄 Crawling all categories & pages on samsonite.in... please wait ~15–30 seconds.", "bot");
+      syncBtn.textContent = "Syncing...";
+      const statusMsg = addMsg("Syncing catalog from samsonite.in... please wait.", "bot");
       try {
         const res = await fetch("/sync", { method: "POST" });
         const data = await res.json();
-        catalogCount.textContent = `Loaded: ${data.total_products} products`;
-        statusMsg.innerHTML = `✅ <strong>Sync complete!</strong> Loaded <strong>${data.total_products} products</strong> from samsonite.in. Ask me for any category or product now!`;
+        catalogCount.textContent = `Catalog: ${data.total_products} Products`;
+        statusMsg.innerHTML = `<strong>Sync complete.</strong> Loaded <strong>${data.total_products} products</strong>.`;
       } catch (err) {
         statusMsg.textContent = "Sync error: " + err.message;
       } finally {
         syncBtn.disabled = false;
-        syncBtn.textContent = "🔄 Sync Site";
+        syncBtn.textContent = "Sync Site";
       }
     }
 
@@ -735,9 +818,9 @@ HTML_PAGE = """<!DOCTYPE html>
       const offerEl = document.getElementById("cartOffer");
 
       if (!currentCart.length) {
-        itemsEl.innerHTML = "<p style='color:#64748b;font-size:13px;'>Your cart is empty.</p>";
+        itemsEl.innerHTML = "<p style='color:#666;font-size:13px;'>Your bag is empty.</p>";
         totalEl.innerHTML = "";
-        offerEl.innerHTML = "Add non-discounted items above ₹15,000 to unlock 10% OFF!";
+        offerEl.innerHTML = "Shop above ₹15,000 (non-discounted items) for 10% OFF.";
         return;
       }
       let total = 0;
@@ -747,8 +830,8 @@ HTML_PAGE = """<!DOCTYPE html>
       }).join("");
       totalEl.innerHTML = `<span>Total</span><span>₹${total.toLocaleString("en-IN")}</span>`;
       offerEl.innerHTML = total > 15000
-        ? "🎉 Eligible for 10% OFF cart offer (on non-discounted items)!"
-        : `Add ₹${(15001 - total).toLocaleString("en-IN")} more to unlock 10% OFF!`;
+        ? "Eligible for 10% OFF cart offer (on non-discounted items)."
+        : `Add ₹${(15001 - total).toLocaleString("en-IN")} more to unlock 10% OFF.`;
     }
 
     function toggleCart() {
@@ -764,7 +847,7 @@ HTML_PAGE = """<!DOCTYPE html>
       addMsg(text, "user");
       inputEl.value = "";
       sendBtn.disabled = true;
-      const loading = addMsg("✨ Searching Samsonite India...", "bot");
+      const loading = addMsg("Searching Samsonite India...", "bot");
       try {
         const res = await fetch("/chat", {
           method: "POST",
@@ -779,7 +862,7 @@ HTML_PAGE = """<!DOCTYPE html>
 
         currentCart = data.cart || [];
         const qty = currentCart.reduce((s, i) => s + i.qty, 0);
-        cartBadge.textContent = `🛒 Cart (${qty})`;
+        cartBadge.textContent = `Bag (${qty})`;
       } catch (err) {
         loading.textContent = "Error: " + err.message;
       } finally {
