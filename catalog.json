@@ -1,7 +1,7 @@
 [
   {
     "sku": "ss-164694-2724",
-    "name": "SAMSONITE SP55/20 FR HARRY POTTER",
+    "name": "Samsonite SP55/20 FR HARRY POTTER",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -11,7 +11,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 45000,
     "mrp_inr": 45000,
@@ -21,15 +20,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/new-streamlite/sp55-20-fr-harry-potter/ss-164694-2724.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dweb994790/images/new-streamlite-fr-harry-potter/hi-res/164694-2724_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-135414-4804",
-    "name": "SAMSONITE SPINNER 55/20 EXP",
+    "name": "Samsonite SPINNER 55/20 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -39,7 +35,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 11840,
     "mrp_inr": 14800,
@@ -51,15 +46,12 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/myton/spinner-55/20-exp/ss-135414-4804.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw653c304a/images/myton-spinner/hi-res/135414-4804_hi-res_FRONT_2.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-156526-1633",
-    "name": "SAMSONITE SP75/28 EXP LARGE SP",
+    "name": "Samsonite SP75/28 EXP LARGE SP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -69,7 +61,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 20540,
     "mrp_inr": 20540,
@@ -80,15 +71,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/paralux-hs/sp75/28-exp-large-sp/ss-156526-1633.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw73d0f888/images/paralux-spinner/hi-res/156526-1633_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-138021-1041",
-    "name": "SAMSONITE SPINNER 55/20",
+    "name": "Samsonite SPINNER 55/20",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -98,7 +86,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 16100,
     "mrp_inr": 16100,
@@ -110,15 +97,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/73h/spinner-55/20/ss-138021-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw48ae1b05/images/73h-spinner/hi-res/138021_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-147417-6342",
-    "name": "SAMSONITE SPINNER 75/28 EXP",
+    "name": "Samsonite SPINNER 75/28 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -128,7 +112,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 36800,
     "mrp_inr": 36800,
@@ -139,15 +122,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/unimax/spinner-75/28-exp/ss-147417-6342.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw4c3afb14/images/unimax-spinner/hi-res/147417-6342_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-162287-1776",
-    "name": "SAMSONITE SPINNER 76/28 EXP",
+    "name": "Samsonite SPINNER 76/28 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -157,7 +137,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 25800,
     "mrp_inr": 25800,
@@ -168,15 +147,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/quanthom/spinner-76-28-exp/ss-162287-1776.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw23e4fcfc/images/quanthom-spinner/hi-res/162287-1776_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-145968-1139",
-    "name": "SAMSONITE BLACK LABEL SPINNER 75/28 TAG",
+    "name": "Samsonite Black Label SPINNER 75/28 TAG",
     "category": "luggage",
     "collection": "samsonite black label",
     "shell_type": "hard",
@@ -186,7 +162,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 34100,
     "mrp_inr": 34100,
@@ -197,15 +172,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/sbl-richmond-ii/spinner-75/28-tag/ss-145968-1139.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw2256928f/images/sbl-richmond-2-0-spinner/hi-res/133755_1139_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "XB40001-1388",
-    "name": "SAMSONITE SPINNER 55 CM",
+    "name": "Samsonite SPINNER 55 CM",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -215,7 +187,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19500,
     "mrp_inr": 19500,
@@ -227,15 +198,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/lite-shock-ultra/sam-lite-shock-ultra-sp55-nlit/XB40001-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd91f4db4/images/lite-shock-ultra-sp/hi-res/XB40001-1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UM0002-1264",
-    "name": "SAMSONITE SAM FLATFORM SP66TSA EX FT MGN",
+    "name": "Samsonite SAM FLATFORM SP66TSA EX FT MGN",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -245,7 +213,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 14508,
     "mrp_inr": 18135,
@@ -257,15 +224,12 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/flatform/sam-flatform-sp66tsa-ex-ft-mgn/ss-UM0002-1264.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw7a4fca79/images/flatform-sp-tsa-ex-ft/hi-res/UM0002-1264_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-61013-1374",
-    "name": "SAMSONITE BLACK LABEL SPINNER 82/31",
+    "name": "Samsonite Black Label SPINNER 82/31",
     "category": "luggage",
     "collection": "samsonite black label",
     "shell_type": "hard",
@@ -275,7 +239,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 33400,
     "mrp_inr": 33400,
@@ -286,15 +249,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/sbl-cubelite-dlx/spinner-82-31/ss-61013-1374.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw6f049be6/images/sbl-cubelite-dlx-spinner/hi-res/61013-1374_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-154683-1596",
-    "name": "SAMSONITE SPINNER 75/28 EXP FT",
+    "name": "Samsonite SPINNER 75/28 EXP FT",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -304,7 +264,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 18400,
     "mrp_inr": 18400,
@@ -315,15 +274,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/zipprix-ft/spinner-75/28-exp-ft/ss-154683-1596.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw3ed19291/images/zipprix-ft-spinner/hi-res/154683_1596_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-162662-1166",
-    "name": "SAMSONITE SPINNER 81/30 EXP",
+    "name": "Samsonite SPINNER 81/30 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -333,7 +289,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 15500,
     "mrp_inr": 15500,
@@ -344,15 +299,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/ozlo/spinner-81-30-exp/ss-162662-1166.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwf70a6cbc/images/ozlo-spinner/hi-res/162662-1166_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-162448-1139",
-    "name": "SAMSONITE BLACK LABEL SPINNER 55/20",
+    "name": "Samsonite Black Label SPINNER 55/20",
     "category": "luggage",
     "collection": "samsonite black label",
     "shell_type": "hard",
@@ -362,7 +314,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 28500,
     "mrp_inr": 28500,
@@ -373,15 +324,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/sbl-westmere/spinner-55-20/ss-162448-1139.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw78053952/images/sbl-westmere-spinner/hi-res/162448-1139_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-145956-1596",
-    "name": "SAMSONITE SPINNER 69/25 EXP",
+    "name": "Samsonite SPINNER 69/25 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -391,7 +339,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 21500,
     "mrp_inr": 21500,
@@ -402,15 +349,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/minter/spinner-69/25-exp/ss-145956-1596.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb10f8083/images/minter-spinner/hi-res/145956-1596_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-143350-4386",
-    "name": "SAMSONITE SPINNER 55/20",
+    "name": "Samsonite SPINNER 55/20",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -420,7 +364,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 10880,
     "mrp_inr": 13600,
@@ -431,15 +374,12 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/straren/spinner-55/20/ss-143350-4386.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwad9ebffd/images/straren-spinner/hi-res/143350_4386_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-162271-1041",
-    "name": "SAMSONITE SP 75/28 EXP FT WAYPOINT",
+    "name": "Samsonite SP 75/28 EXP FT WAYPOINT",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -449,7 +389,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 20100,
     "mrp_inr": 20100,
@@ -459,15 +398,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/zipprix-ft/sp-75-28-exp-ft-waypoint/ss-162271-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwba44ad62/images/zipprix-ft-waypoint/hi-res/162271-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-145919-2848",
-    "name": "SAMSONITE SPINNER 55/20",
+    "name": "Samsonite SPINNER 55/20",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -477,7 +413,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 18107,
     "mrp_inr": 19060,
@@ -488,15 +423,12 @@
     ],
     "in_stock": true,
     "badge": "5% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/evoa/spinner-55/20/ss-145919-2848.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb2f23389/images/evoa-spinner-in/hi-res/145919_2848_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-LQ50003-11",
-    "name": "SAMSONITE SPINNER 75/28",
+    "name": "Samsonite SPINNER 75/28",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -506,7 +438,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 16500,
     "mrp_inr": 16500,
@@ -517,15 +448,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/s%27cure-sport/spinner-75/28/ss-LQ50003-11.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw9c5f535c/images/s-cure-sport-spinner/hi-res/LQ50003_11_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-163847-1265",
-    "name": "SAMSONITE SPINNER 75/28 EXP",
+    "name": "Samsonite SPINNER 75/28 EXP",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -535,7 +463,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 24900,
     "mrp_inr": 24900,
@@ -545,15 +472,12 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/minter/spinner-75-28-exp/ss-163847-1265.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw59f51a87/images/minter+-spinner/hi-res/163847-1265_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-154736-1041",
-    "name": "SAMSONITE SPINNER 55/20",
+    "name": "Samsonite SPINNER 55/20",
     "category": "luggage",
     "collection": "samsonite",
     "shell_type": "hard",
@@ -563,7 +487,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19100,
     "mrp_inr": 19100,
@@ -575,9 +498,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/zenpod/spinner-55/20/ss-154736-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb67e20ad/images/zenpod-spinner/hi-res/154736_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -585,7 +505,7 @@
     "sku": "ss-151509-1041",
     "name": "SP.55/20 EXP EASY ACC. FL",
     "category": "luggage",
-    "collection": "20 exp easy acc. fl",
+    "collection": "sp.55/20",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm",
@@ -593,7 +513,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 18200,
     "mrp_inr": 18200,
@@ -604,9 +523,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/neopod/sp.55/20-exp-easy-acc.-fl/ss-151509-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc19ef2a8/images/neopod-spinner/hi-res/151509_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -614,7 +530,7 @@
     "sku": "ss-145980-1041",
     "name": "SP79/29 EXP",
     "category": "luggage",
-    "collection": "29 exp",
+    "collection": "sp79/29",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "79 cm",
@@ -622,7 +538,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 15200,
     "mrp_inr": 15200,
@@ -633,9 +548,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/synch/sp79/29-exp/ss-145980-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw790753ce/images/synch-sp79-29-exp-in/hi-res/145980-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -643,7 +555,7 @@
     "sku": "ss-148135-1041",
     "name": "SPINNER 55/20 EXP",
     "category": "luggage",
-    "collection": "20 exp",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55cm",
@@ -651,7 +563,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 32500,
     "mrp_inr": 32500,
@@ -661,17 +572,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/pro-dlx-6/spinner-55/20-exp/ss-148135-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd3595f04/images/pro-dlx-6-spinner-exp/hi-res/148135_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-162555-1041",
-    "name": "SPINNER 76 28 SPINNER 76/28",
+    "name": "SPINNER 76/28",
     "category": "luggage",
-    "collection": "spinner 76 28",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "55 cm, 68 cm, 76 cm",
@@ -679,7 +587,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 34100,
     "mrp_inr": 34100,
@@ -689,9 +596,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/sbl-quintes/spinner-76-28/ss-162555-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw17adb662/images/sbl-quintes-spinner/hi-res/162555-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -699,7 +603,7 @@
     "sku": "ss-153068-1041",
     "name": "SPINNER 55/20",
     "category": "luggage",
-    "collection": "20",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "See product page",
@@ -707,7 +611,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 17500,
     "mrp_inr": 22500,
@@ -718,9 +621,6 @@
     ],
     "in_stock": true,
     "badge": "22% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/holborn/spinner-55/20/ss-153068-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwa805ae0c/images/holborn-spinner/hi-res/153068_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -728,7 +628,7 @@
     "sku": "ss-158857-0540",
     "name": "ROLLING TOTE FO",
     "category": "luggage",
-    "collection": "rolling tote fo",
+    "collection": "rolling",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -736,7 +636,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 12900,
     "mrp_inr": 12900,
@@ -746,17 +645,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-c/rolling-tote-fo/ss-158857-0540.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw27e07e2a/images/rolling-tote-fo/hi-res/158857-0540_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UT3002-1041",
-    "name": "BATMAN X SAM FANTHOM SP55 BLK Spinner 55",
+    "name": "Spinner 55",
     "category": "luggage",
-    "collection": "batman x sam fanthom sp55 blk",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "See product page",
@@ -764,7 +660,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 23500,
     "mrp_inr": 23500,
@@ -774,9 +669,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-x-batman/batman-x-sam-fanthom-sp55-blk/ss-UT3002-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw0c3b8a81/images/batman-underscore-fanthom-sp-55-blk/hi-res/UT3002-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -784,7 +676,7 @@
     "sku": "ss-112369-1596",
     "name": "SPINNER 75/28",
     "category": "luggage",
-    "collection": "28",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "large",
     "size_cm": "55 cm, 68 cm, 75 cm",
@@ -792,7 +684,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 14880,
     "mrp_inr": 18600,
@@ -803,9 +694,6 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/hartlan/spinner-75/28/ss-112369-1596.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwe9588a94/images/hartlan-spinner/hi-res/112369-1596_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -813,7 +701,7 @@
     "sku": "ss-92054-A943",
     "name": "SPINNER 69/25 EXP",
     "category": "luggage",
-    "collection": "25 exp",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "55 cm, 69 cm, 75 cm",
@@ -821,7 +709,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19167,
     "mrp_inr": 22550,
@@ -831,9 +718,6 @@
     ],
     "in_stock": true,
     "badge": "15% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/evoa/spinner-69/25-exp/ss-92054-A943.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwaff04289/images/evoa-spinner/hi-res/92054-A943_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -841,7 +725,7 @@
     "sku": "ss-149786-1041",
     "name": "SPINNER 55/20",
     "category": "luggage",
-    "collection": "20",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm, 68 cm, 76 cm",
@@ -849,7 +733,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 34200,
     "mrp_inr": 34200,
@@ -859,9 +742,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/sbl-re.classic/spinner-55/20/ss-149786-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwdc52d53b/images/sbl-re-classic-spinner/hi-res/149786_1041_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -869,7 +749,7 @@
     "sku": "ss-146028-1465",
     "name": "ROLLING TOTE",
     "category": "luggage",
-    "collection": "rolling tote",
+    "collection": "rolling",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -877,7 +757,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19900,
     "mrp_inr": 19900,
@@ -887,17 +766,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/openroad/rolling-tote/ss-146028-1465.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw6031fc9b/images/openroad-rolling-tote-in/hi-res/146028_1465_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-154950-1276",
-    "name": "20 LENGTH 35 CM SAM ROADSEEKER WHD DUF 55 BLK",
+    "name": "SAM ROADSEEKER WHD DUF 55 BLK",
     "category": "luggage",
-    "collection": "20 length 35 cm",
+    "collection": "sam",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm",
@@ -905,7 +781,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 10450,
     "mrp_inr": 10450,
@@ -915,17 +790,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/roadseeker/duf/wh-55/20-length-35-cm/ss-154950-1276.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw2e3a0cdc/images/roadseeker-spinner/hi-res/154950-1276_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UT3001-1041",
-    "name": "BATMAN X SAM FANTHOM RTOTE BLK Rolling tote",
+    "name": "Rolling tote",
     "category": "luggage",
-    "collection": "batman x sam fanthom rtote blk",
+    "collection": "rolling",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -933,7 +805,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 22400,
     "mrp_inr": 22400,
@@ -943,17 +814,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-x-batman/batman-x-sam-fanthom-rtote-blk/ss-UT3001-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd42d0a3f/images/batman-underscore-fanthom-rtote-blk/hi-res/UT3001-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-163723-3452",
-    "name": "SPINNER 75 28 Red CUSHPOP SPINNER 75/28",
+    "name": "Red CUSHPOP SPINNER 75/28",
     "category": "luggage",
-    "collection": "spinner 75 28",
+    "collection": "red",
     "shell_type": "hard",
     "size_type": "large",
     "size_cm": "55 cm, 69 cm, 75 cm",
@@ -961,7 +829,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 15600,
     "mrp_inr": 15600,
@@ -972,9 +839,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/cushpop/spinner-75-28/ss-163723-3452.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw1fafb6a8/images/cushpop-spinner/hi-res/163723-3452_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -982,7 +846,7 @@
     "sku": "ss-145997-1041",
     "name": "SP55/20 Mobile Office Tag",
     "category": "luggage",
-    "collection": "20 mobile office tag",
+    "collection": "sp55/20",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm",
@@ -990,7 +854,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 40700,
     "mrp_inr": 40700,
@@ -1000,9 +863,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/sp55/20-mobile-office-tag/ss-145997-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw9f40c741/images/sbl-veron-ii-spinner-tag-in/hi-res/145997_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1010,7 +870,7 @@
     "sku": "ss-153427-1388",
     "name": "SPINNER 55/20 EXP",
     "category": "luggage",
-    "collection": "20 exp",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm, 68 cm, 75 cm",
@@ -1018,7 +878,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 11900,
     "mrp_inr": 11900,
@@ -1031,17 +890,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-xp/spinner-55/20-exp/ss-153427-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw53acd475/images/toiis-xp/hi-res/153427_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-164693-1451",
-    "name": "TOIIS L SP68/25 EXP HARRY POTTER",
+    "name": "SP68/25 EXP HARRY POTTER",
     "category": "luggage",
-    "collection": "toiis l",
+    "collection": "sp68/25",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "55 cm, 68 cm",
@@ -1049,7 +905,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19800,
     "mrp_inr": 19800,
@@ -1059,9 +914,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/toiis-l/sp68-25-exp-harry-potter/ss-164693-1451.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw6e6eb70a/images/red-toiis-l-exp-harry-potter/hi-res/164693-1451_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1069,7 +921,7 @@
     "sku": "ss-145963-1041",
     "name": "SPINNER 56/20",
     "category": "luggage",
-    "collection": "20",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "56 cm, 67 cm, 78 cm",
@@ -1077,7 +929,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 28500,
     "mrp_inr": 28500,
@@ -1088,9 +939,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/sbl-regal/spinner-56/20/ss-145963-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwe71ec1e0/images/sbl-regal-spinner-in/hi-res/145963_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1098,7 +946,7 @@
     "sku": "ss-137281-9981",
     "name": "SPINNER 76/28 EXP",
     "category": "luggage",
-    "collection": "28 exp",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "55 cm, 68 cm, 76 cm",
@@ -1106,7 +954,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 14960,
     "mrp_inr": 17600,
@@ -1118,9 +965,6 @@
     ],
     "in_stock": true,
     "badge": "15% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-m/spinner-76/28-exp/ss-137281-9981.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw59ad43bd/images/toiis-m-spinner-exp/hi-res/137281_9981_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -1128,7 +972,7 @@
     "sku": "ss-145923-2848",
     "name": "SPINNER 55/20 FRONT PKT",
     "category": "luggage",
-    "collection": "20 front pkt",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm",
@@ -1136,7 +980,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19380,
     "mrp_inr": 20400,
@@ -1147,9 +990,6 @@
     ],
     "in_stock": true,
     "badge": "5% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite/evoa/spinner-55/20-front-pkt/ss-145923-2848.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw9f0006c9/images/evoa-spinner-front-pkt-in/hi-res/145923_2848_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1165,7 +1005,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 16500,
     "mrp_inr": 16500,
@@ -1178,9 +1017,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-xp/trunk/ss-153430-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw01072ebd/images/toiis-xp-trunk/hi-res/153430_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1188,7 +1024,7 @@
     "sku": "ss-133618-8956",
     "name": "SPINNER 55/20 EXP",
     "category": "luggage",
-    "collection": "20 exp",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm, 68 cm, 75 cm",
@@ -1196,7 +1032,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 9360,
     "mrp_inr": 10400,
@@ -1208,9 +1043,6 @@
     ],
     "in_stock": true,
     "badge": "10% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-l/spinner-55/20-exp/ss-133618-8956.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw5570319d/images/toiis-l-spinner-exp/hi-res/133618_8956_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -1218,7 +1050,7 @@
     "sku": "ss-47786-1173",
     "name": "SPINNER 82/31",
     "category": "luggage",
-    "collection": "31",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "large",
     "size_cm": "55 cm, 68 cm, 76 cm, 82 cm",
@@ -1226,7 +1058,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 22920,
     "mrp_inr": 38200,
@@ -1237,9 +1068,6 @@
     ],
     "in_stock": true,
     "badge": "40% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/sbl-cubelite/spinner-82/31/ss-47786-1173.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw63452fff/images/sbl-cubelite-spinner/hi-res/47786_1173_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1247,7 +1075,7 @@
     "sku": "ss-152983-1041",
     "name": "SPINNER 55/20",
     "category": "luggage",
-    "collection": "20",
+    "collection": "spinner",
     "shell_type": "hard",
     "size_type": "cabin",
     "size_cm": "55 cm, 67 cm",
@@ -1255,7 +1083,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 24160,
     "mrp_inr": 30200,
@@ -1265,17 +1092,14 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/sbl-signature/spinner-55/20/ss-152983-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwa18d1284/images/sbl-signature-spinner/hi-res/152983_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "XA90001-1408",
-    "name": "URBANE SAM RED BACKPACK",
+    "name": "SAM RED BACKPACK",
     "category": "backpack",
-    "collection": "urbane",
+    "collection": "sam",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1283,7 +1107,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 8560,
     "mrp_inr": 10700,
@@ -1294,17 +1117,14 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/urbane/XA90001-1408.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw96fcac2d/images/urbane-laptop-backpack/hi-res/XA90001-1408_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153522-1041",
-    "name": "BACKPACK 15.6%22 BACKPACK 15.6\"",
+    "name": "BACKPACK 15.6\"",
     "category": "backpack",
-    "collection": "backpack 15.6%22",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1312,7 +1132,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 8100,
     "mrp_inr": 8100,
@@ -1323,17 +1142,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/evosight/backpack-15.6%22/ss-153522-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw9aedb834/images/evosight-backpack-15/hi-res/153522_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153525-1041",
-    "name": "BAILHANDLE 15.6%22 BAILHANDLE 15.6\"",
+    "name": "BAILHANDLE 15.6\"",
     "category": "backpack",
-    "collection": "bailhandle 15.6%22",
+    "collection": "bailhandle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1341,7 +1157,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 8600,
     "mrp_inr": 8600,
@@ -1352,17 +1167,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/evosight/bailhandle-15.6%22/ss-153525-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb1a58330/images/evosight-bailhandle-15/hi-res/153525_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-158109-9930",
-    "name": "LPT.BACKPACK 15.6 EXP LPT.BACKPACK 15.6' EXP",
+    "name": "LPT.BACKPACK 15.6' EXP",
     "category": "backpack",
-    "collection": "lpt.backpack 15.6 exp",
+    "collection": "lpt.backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1370,7 +1182,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13650,
     "mrp_inr": 13650,
@@ -1382,9 +1193,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/spectrolite-4.0/lpt.backpack-15.6-exp/ss-158109-9930.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd30217ab/images/spectrolite-4-lpt-backpack-15-6/hi-res/158109-9930_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1400,7 +1208,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 11000,
     "mrp_inr": 11000,
@@ -1410,17 +1217,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/aquarius/backpack/ss-140556-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwbc4c52fc/images/aquarius-backpack/hi-res/140556_1041_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
   {
     "sku": "ss-153266-1041",
-    "name": "BACKPACK M 15.6%22 BACKPACK M 15.6\"",
+    "name": "BACKPACK M 15.6\"",
     "category": "backpack",
-    "collection": "backpack m 15.6%22",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1428,7 +1232,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 12400,
     "mrp_inr": 12400,
@@ -1439,17 +1242,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/relyon/backpack-m-15.6%22/ss-153266-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwf255691a/images/relyon-backpack-m/hi-res/153266-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-154955-1276",
-    "name": "WH 17.3%22 LAPTOP BACKPACK/WH 17.3\"",
+    "name": "LAPTOP BACKPACK/WH 17.3\"",
     "category": "backpack",
-    "collection": "wh 17.3%22",
+    "collection": "laptop",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1457,7 +1257,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 10850,
     "mrp_inr": 10850,
@@ -1467,17 +1266,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/roadseeker/laptop-backpack/wh-17.3%22/ss-154955-1276.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd815f5ae/images/roadseeker-laptop-backpack/hi-res/154955-1276_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "XA60001-1633",
-    "name": "ATELIER SAM RED BACKPACK",
+    "name": "SAM RED BACKPACK",
     "category": "backpack",
-    "collection": "atelier",
+    "collection": "sam",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1485,7 +1281,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 10560,
     "mrp_inr": 13200,
@@ -1496,17 +1291,14 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/atelier/XA60001-1633.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw635814ed/images/atelier-laptop-backpack/hi-res/XA60001-1633_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-147140-1041",
-    "name": "BACKPACK 15.6%22 BACKPACK 15.6\"",
+    "name": "BACKPACK 15.6\"",
     "category": "backpack",
-    "collection": "backpack 15.6%22",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1514,7 +1306,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19700,
     "mrp_inr": 19700,
@@ -1526,17 +1317,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/pro-dlx-6/backpack-15.6%22/ss-147140-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwa433aab5/images/pro-dlx-6-backpack/hi-res/147140_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-151683-2165",
-    "name": "SLIM BACKPACK 14.1%22 SLIM BACKPACK 14.1\"",
+    "name": "SLIM BACKPACK 14.1\"",
     "category": "backpack",
-    "collection": "slim backpack 14.1%22",
+    "collection": "slim",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1544,7 +1332,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 11650,
     "mrp_inr": 11650,
@@ -1556,17 +1343,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/karissa-evo/slim-backpack-14.1%22/ss-151683-2165.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwf6fcbf00/images/karissa-evo-round-backpack-14-1/hi-res/151683_2165_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153267-1388",
-    "name": "BACKPACK M 15.6%22FLAP BACKPACK M 15.6\"FLAP",
+    "name": "BACKPACK M 15.6\"FLAP",
     "category": "backpack",
-    "collection": "backpack m 15.6%22flap",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1574,7 +1358,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13900,
     "mrp_inr": 13900,
@@ -1585,9 +1368,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/relyon/backpack-m-15.6%22flap/ss-153267-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb04647e4/images/relyon-backpack-m-flap/hi-res/153267_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1595,7 +1375,7 @@
     "sku": "ss-156433-1041",
     "name": "EVERYDAY BACKPACK",
     "category": "backpack",
-    "collection": "everyday backpack",
+    "collection": "everyday",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1603,7 +1383,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 12100,
     "mrp_inr": 12100,
@@ -1614,17 +1393,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/paralux-bt/everyday-backpack/ss-156433-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwd47d73e8/images/paralux-bt-everyday-bp/hi-res/156433-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-137208-1041",
-    "name": "LAPTOP BACKPACK 15.6%22 LAPTOP BACKPACK 15.6\"",
+    "name": "LAPTOP BACKPACK 15.6\"",
     "category": "backpack",
-    "collection": "laptop backpack 15.6%22",
+    "collection": "laptop",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1632,7 +1408,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13200,
     "mrp_inr": 13200,
@@ -1643,17 +1418,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/openroad-2/laptop-backpack-15.6%22/ss-137208-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw243453a8/images/openroad-2-laptop-backpack/hi-res/137208_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153521-1041",
-    "name": "BACKPACK 14.1%22 BACKPACK 14.1\"",
+    "name": "BACKPACK 14.1\"",
     "category": "backpack",
-    "collection": "backpack 14.1%22",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1661,7 +1433,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 7700,
     "mrp_inr": 7700,
@@ -1672,17 +1443,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/evosight/backpack-14.1%22/ss-153521-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc9b2708c/images/evosight-backpack-14/hi-res/153521_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-158776-1773",
-    "name": "BACKPACK 15.63V EXP SAGE BACKPACK 15.6'3V EXP SAGE",
+    "name": "BACKPACK 15.6'3V EXP SAGE",
     "category": "backpack",
-    "collection": "backpack 15.63v exp sage",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1690,7 +1458,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 21600,
     "mrp_inr": 21600,
@@ -1700,9 +1467,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/pro-dlx-6/backpack-15.63v-exp-sage/ss-158776-1773.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw86862f8f/images/pro-dlx-6-15-6/hi-res/158776-1773_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1710,7 +1474,7 @@
     "sku": "ss-153070-1408",
     "name": "SLIM BACKPACK",
     "category": "backpack",
-    "collection": "slim backpack",
+    "collection": "slim",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1718,7 +1482,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13900,
     "mrp_inr": 15400,
@@ -1729,17 +1492,14 @@
     ],
     "in_stock": true,
     "badge": "10% OFF",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/holborn/slim-backpack/ss-153070-1408.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw58914e84/images/holborn-slim-backpack/hi-res/153070_1408_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-158112-1041",
-    "name": "BRIEFCASE 15.6 SLIM BRIEFCASE 15.6' SLIM",
+    "name": "BRIEFCASE 15.6' SLIM",
     "category": "backpack",
-    "collection": "briefcase 15.6 slim",
+    "collection": "briefcase",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1747,7 +1507,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13800,
     "mrp_inr": 13800,
@@ -1757,17 +1516,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/spectrolite-4.0/briefcase-15.6-slim/ss-158112-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw1af3aa49/images/spectrolite-4-briefcase-slim/hi-res/158112-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UI4010-1041",
-    "name": "BATMANXSAM UNDERSCORE156BP BK BACKPACK 15.6\"",
+    "name": "BACKPACK 15.6\"",
     "category": "backpack",
-    "collection": "batmanxsam underscore156bp bk",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1775,7 +1531,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13600,
     "mrp_inr": 13600,
@@ -1785,9 +1540,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite-x-batman/batmanxsam-underscore156bp-bk/ss-UI4010-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw2be9a4ff/images/batman-underscore-15-6-pb-blk/hi-res/UI4010-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -1803,7 +1555,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 10900,
     "mrp_inr": 10900,
@@ -1814,17 +1565,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/osler/backpack/ss-149821-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwed108539/images/osler-backpack/hi-res/149821_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "XA80001-1408",
-    "name": "TENET SAM RED BACKPACK",
+    "name": "SAM RED BACKPACK",
     "category": "backpack",
-    "collection": "tenet",
+    "collection": "sam",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1832,7 +1580,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 9520,
     "mrp_inr": 11900,
@@ -1842,17 +1589,14 @@
     ],
     "in_stock": true,
     "badge": "20% OFF",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/tenet/XA80001-1408.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw0130217b/images/tenet-laptop-backpack/hi-res/XA80001-1408_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
-    "sku": "ss-146108-7186",
-    "name": "BACKPACK 14.1%22 STRAP BACKPACK 14.1\" STRAP",
+    "sku": "ss-145900-1041",
+    "name": "LAPTOP BACKPACK M",
     "category": "backpack",
-    "collection": "backpack 14.1%22 strap",
+    "collection": "laptop",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1860,7 +1604,54 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
+    "specs": {},
+    "price_inr": 6270,
+    "mrp_inr": 6270,
+    "discount_pct": 0,
+    "colors": [
+      "1041"
+    ],
+    "in_stock": true,
+    "badge": "",
+    "url": "https://www.samsonite.in/samsonite/vectura/laptop-backpack-m/ss-145900-1041.html",
+    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw71135c45/images/vectura-laptop-backpack-m-in/hi-res/145900_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
+  },
+  {
+    "sku": "ss-153265-1388",
+    "name": "BACKPACK S 14.1\"",
+    "category": "backpack",
+    "collection": "backpack",
+    "shell_type": "soft",
+    "size_type": "medium",
+    "size_cm": "See product page",
+    "material": "",
+    "volume": "",
+    "weight": "",
+    "warranty": "",
+    "specs": {},
+    "price_inr": 11400,
+    "mrp_inr": 11400,
+    "discount_pct": 0,
+    "colors": [
+      "1388"
+    ],
+    "in_stock": true,
+    "badge": "",
+    "url": "https://www.samsonite.in/samsonite/relyon/backpack-s-14.1%22/ss-153265-1388.html",
+    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw8e641688/images/relyon-backpack-s/hi-res/153265_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
+  },
+  {
+    "sku": "ss-146108-7186",
+    "name": "BACKPACK 14.1\" STRAP",
+    "category": "backpack",
+    "collection": "backpack",
+    "shell_type": "soft",
+    "size_type": "medium",
+    "size_cm": "See product page",
+    "material": "",
+    "volume": "",
+    "weight": "",
+    "warranty": "",
     "specs": {},
     "price_inr": 7500,
     "mrp_inr": 7500,
@@ -1871,73 +1662,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/prudence-eco/backpack-14.1%22-strap/ss-146108-7186.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw4c6836dd/images/prudence-eco-backpack-strap-antm/hi-res/146108_7186_hi-res_FRONT34_1.JPG?sw=200&sh=300"
-  },
-  {
-    "sku": "ss-145900-1041",
-    "name": "LAPTOP BACKPACK M",
-    "category": "backpack",
-    "collection": "laptop backpack m",
-    "shell_type": "soft",
-    "size_type": "medium",
-    "size_cm": "See product page",
-    "material": "",
-    "volume": "",
-    "weight": "",
-    "warranty": "",
-    "description": "",
-    "specs": {},
-    "price_inr": 6270,
-    "mrp_inr": 6270,
-    "discount_pct": 0,
-    "colors": [
-      "1041"
-    ],
-    "in_stock": true,
-    "badge": "",
-    "features": [
-      "Backpack"
-    ],
-    "url": "https://www.samsonite.in/samsonite/vectura/laptop-backpack-m/ss-145900-1041.html",
-    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw71135c45/images/vectura-laptop-backpack-m-in/hi-res/145900_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
-  },
-  {
-    "sku": "ss-153265-1388",
-    "name": "BACKPACK S 14.1%22 BACKPACK S 14.1\"",
-    "category": "backpack",
-    "collection": "backpack s 14.1%22",
-    "shell_type": "soft",
-    "size_type": "medium",
-    "size_cm": "See product page",
-    "material": "",
-    "volume": "",
-    "weight": "",
-    "warranty": "",
-    "description": "",
-    "specs": {},
-    "price_inr": 11400,
-    "mrp_inr": 11400,
-    "discount_pct": 0,
-    "colors": [
-      "1388"
-    ],
-    "in_stock": true,
-    "badge": "",
-    "features": [
-      "Backpack"
-    ],
-    "url": "https://www.samsonite.in/samsonite/relyon/backpack-s-14.1%22/ss-153265-1388.html",
-    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw8e641688/images/relyon-backpack-s/hi-res/153265_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-145995-1041",
     "name": "Regular Backpack Tag",
     "category": "backpack",
-    "collection": "regular backpack tag",
+    "collection": "regular",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1945,7 +1677,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 25700,
     "mrp_inr": 25700,
@@ -1955,17 +1686,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/regular-backpack-tag/ss-145995-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw2349f024/images/sbl-veron-ii-regular-backpack-tag-in/hi-res/145995_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UI4015-1041",
-    "name": "BATMANXSAM UNDERSCORE PADL BLK PADDLE BACKPACK",
+    "name": "PADDLE BACKPACK",
     "category": "backpack",
-    "collection": "batmanxsam underscore padl blk",
+    "collection": "paddle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -1973,7 +1701,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 11300,
     "mrp_inr": 11300,
@@ -1983,17 +1710,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite-x-batman/batmanxsam-underscore-padl-blk/ss-UI4015-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb4f7be3c/images/batman-underscore-padl-blk/hi-res/UI4015-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153598-1041",
-    "name": "BACKPACK 15.6%22 2 POCKETS BACKPACK 15.6\" 2 POCKETS",
+    "name": "BACKPACK 15.6\" 2 POCKETS",
     "category": "backpack",
-    "collection": "backpack 15.6%22 2 pockets",
+    "collection": "backpack",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2001,7 +1725,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19900,
     "mrp_inr": 19900,
@@ -2012,17 +1735,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Backpack"
-    ],
     "url": "https://www.samsonite.in/samsonite/urban-eye-dlx/backpack-15.6%22-2-pockets/ss-153598-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw92bb68a1/images/urban-eye-dlx-backpack-15-6-2-pockets/hi-res/153598_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-153524-1041",
-    "name": "SLIM BAILHANDLE 15.6%22 SLIM BAILHANDLE 15.6\"",
+    "name": "SLIM BAILHANDLE 15.6\"",
     "category": "duffle",
-    "collection": "slim bailhandle 15.6%22",
+    "collection": "slim",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2030,7 +1750,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 6700,
     "mrp_inr": 6700,
@@ -2040,9 +1759,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/evosight/slim-bailhandle-15.6%22/ss-153524-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc7cebeaa/images/evosight-slim-bailhandle-15/hi-res/153524_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2050,7 +1766,7 @@
     "sku": "ss-154959-1266",
     "name": "DUFFLE S",
     "category": "duffle",
-    "collection": "duffle s",
+    "collection": "duffle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2058,7 +1774,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 5600,
     "mrp_inr": 5600,
@@ -2069,9 +1784,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/roadseeker/duffle-s/ss-154959-1266.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw209a2366/images/roadseeker-duffle-s/hi-res/154959_1266_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2079,7 +1791,7 @@
     "sku": "ss-158115-1041",
     "name": "TABL.CROSSOVER M 9.7'",
     "category": "duffle",
-    "collection": "tabl.crossover m 9.7",
+    "collection": "tabl.crossover",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2087,7 +1799,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 4650,
     "mrp_inr": 4650,
@@ -2097,9 +1808,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/spectrolite4.0-sacks/tabl.crossover-m-9.7/ss-158115-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw16c26eae/images/spectrolite-4-sacks-tabl-crossover/hi-res/158115-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2107,7 +1815,7 @@
     "sku": "ss-152991-4499",
     "name": "CROSSBODY CLUTCH BAG",
     "category": "duffle",
-    "collection": "crossbody clutch bag",
+    "collection": "crossbody",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2115,7 +1823,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 3525,
     "mrp_inr": 4700,
@@ -2127,17 +1834,14 @@
     ],
     "in_stock": true,
     "badge": "25% OFF",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/toiis-c/crossbody-clutch-bag/ss-152991-4499.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw7b060df7/images/toiis-c-crossbody-clutch-bag/hi-res/152991_4499_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-UI4013-1041",
-    "name": "BATMANXSAM UNDERSCORE CLH BLK CLUTCH BAG",
+    "name": "CLUTCH BAG",
     "category": "duffle",
-    "collection": "batmanxsam underscore clh blk",
+    "collection": "clutch",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2145,7 +1849,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 6750,
     "mrp_inr": 6750,
@@ -2155,9 +1858,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-x-batman/batmanxsam-underscore-clh-blk/ss-UI4013-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw82a3c7b6/images/batman-underscore-clh-blk/hi-res/UI4013-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2173,7 +1873,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 4800,
     "mrp_inr": 4800,
@@ -2185,9 +1884,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/virtuosa/weekender/ss-149197-1627.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwb0a55fd8/images/virtuosa-weekender/hi-res/149197_1627_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2195,7 +1891,7 @@
     "sku": "ss-132465-1041",
     "name": "MICROBEAD TRAVEL PILLOW",
     "category": "duffle",
-    "collection": "microbead travel pillow",
+    "collection": "microbead",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2203,7 +1899,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 900,
     "mrp_inr": 1500,
@@ -2213,9 +1908,6 @@
     ],
     "in_stock": true,
     "badge": "40% OFF",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/travel-essential/microbead-travel-pillow/ss-132465-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw4c9dbcff/images/travel-essentials-microbead-travel-pillow/hi-res/132465_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2223,7 +1915,7 @@
     "sku": "ss-145896-1041",
     "name": "BAILHANDLE M",
     "category": "duffle",
-    "collection": "bailhandle m",
+    "collection": "bailhandle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2231,7 +1923,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 7260,
     "mrp_inr": 7260,
@@ -2241,9 +1932,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/vectura/bailhandle-m/ss-145896-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw9ad8775e/images/vectura-bailhandle-m-in/hi-res/145896_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2251,7 +1939,7 @@
     "sku": "ss-145992-1041",
     "name": "Briefcase S Tag",
     "category": "duffle",
-    "collection": "briefcase s tag",
+    "collection": "briefcase",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2259,7 +1947,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 23200,
     "mrp_inr": 23200,
@@ -2270,17 +1957,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/briefcase-s-tag/ss-145992-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw35e80c95/images/sbl-veron-ii-briefcase-s-tag-in/hi-res/145992_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-137210-1041",
-    "name": "BAILHANDLE 15.6%22 EXP BAILHANDLE 15.6\" EXP",
+    "name": "BAILHANDLE 15.6\" EXP",
     "category": "duffle",
-    "collection": "bailhandle 15.6%22 exp",
+    "collection": "bailhandle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2288,7 +1972,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 15500,
     "mrp_inr": 15500,
@@ -2299,9 +1982,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/openroad-2/bailhandle-15.6%22-exp/ss-137210-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw61f5e510/images/openroad-2-bailhandle-exp/hi-res/137210_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2309,7 +1989,7 @@
     "sku": "ss-155239-1041",
     "name": "DUFFLE S",
     "category": "duffle",
-    "collection": "duffle s",
+    "collection": "duffle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2317,7 +1997,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 9500,
     "mrp_inr": 9500,
@@ -2328,17 +2007,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/biz2go/duffle-s/ss-155239-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw0ca4281a/images/biz2go-duffle/hi-res/155239-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-137206-1041",
-    "name": "TABLET CROSSOVER 9.7%22 TABLET CROSSOVER 9.7\"",
+    "name": "TABLET CROSSOVER 9.7\"",
     "category": "duffle",
-    "collection": "tablet crossover 9.7%22",
+    "collection": "tablet",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2346,7 +2022,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 6100,
     "mrp_inr": 6100,
@@ -2357,9 +2032,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/openroad-2/tablet-crossover-9.7%22/ss-137206-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc67bf4b2/images/openroad-2-tablet-crossover/hi-res/137206_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2367,7 +2039,7 @@
     "sku": "ss-145996-1041",
     "name": "SP Rolling Tote Tag",
     "category": "duffle",
-    "collection": "sp rolling tote tag",
+    "collection": "sp",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2375,7 +2047,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 38200,
     "mrp_inr": 38200,
@@ -2385,9 +2056,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/sp-rolling-tote-tag/ss-145996-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw19589b0a/images/sbl-veron-ii-rollingtote-tag-in/hi-res/145996_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2395,7 +2063,7 @@
     "sku": "ss-148150-1041",
     "name": "EXCURSION BAG ANTM",
     "category": "duffle",
-    "collection": "excursion bag antm",
+    "collection": "excursion",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2403,7 +2071,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 3300,
     "mrp_inr": 3300,
@@ -2413,9 +2080,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/travel-essentials/excursion-bag-antm/ss-148150-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwcb38203f/images/travel-essentials-excursion-bag-antm/hi-res/148150_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2423,7 +2087,7 @@
     "sku": "ss-145993-1041",
     "name": "Briefcase M Tag",
     "category": "duffle",
-    "collection": "briefcase m tag",
+    "collection": "briefcase",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2431,7 +2095,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 29300,
     "mrp_inr": 29300,
@@ -2442,9 +2105,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/briefcase-m-tag/ss-145993-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw967f0097/images/sbl-veron-ii-briefcase-m-tag-in/hi-res/145993_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2452,7 +2112,7 @@
     "sku": "ss-155242-1041",
     "name": "SLIM BRIEFCASE 15.6",
     "category": "duffle",
-    "collection": "slim briefcase 15.6",
+    "collection": "slim",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2460,7 +2120,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 19700,
     "mrp_inr": 19700,
@@ -2470,9 +2129,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/pro-dlx-6/slim-briefcase-15.6/ss-155242-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc80bc839/images/pro-dlx-6-slim-briefcase/hi-res/155242-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2480,7 +2136,7 @@
     "sku": "ss-145991-1041",
     "name": "Sling Tag",
     "category": "duffle",
-    "collection": "sling tag",
+    "collection": "sling",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2488,7 +2144,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 14800,
     "mrp_inr": 14800,
@@ -2498,17 +2153,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-black-label/veron-ii/sling-tag/ss-145991-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw37bcc8da/images/travel-essentials-inflatable-pillow-in/hi-res/145991_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-155841-1618",
-    "name": "SLIM BAILHANDLE 15.6%22 SLIM BAILHANDLE 15.6\"",
+    "name": "SLIM BAILHANDLE 15.6\"",
     "category": "duffle",
-    "collection": "slim bailhandle 15.6%22",
+    "collection": "slim",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2516,7 +2168,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 12400,
     "mrp_inr": 12400,
@@ -2526,17 +2177,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/karissa-evo/slim-bailhandle-15.6%22/ss-155841-1618.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw038c23db/images/karissa-evo-round-bailhandle-15-6/hi-res/155841-1618_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-147143-1090",
-    "name": "CROSSOVER S 7.9%22 CROSSOVER S 7.9\"",
+    "name": "CROSSOVER S 7.9\"",
     "category": "duffle",
-    "collection": "crossover s 7.9%22",
+    "collection": "crossover",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2544,7 +2192,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 8600,
     "mrp_inr": 8600,
@@ -2555,9 +2202,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/pro-dlx-6/crossover-s-7.9%22/ss-147143-1090.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc7e9a1c9/images/pro-dlx-6-crossover-s-7-9/hi-res/147143_1090_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -2565,7 +2209,7 @@
     "sku": "ss-151449-1041",
     "name": "SHLDER/WAISTBAG",
     "category": "duffle",
-    "collection": "waistbag",
+    "collection": "shlder/waistbag",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2573,7 +2217,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 3500,
     "mrp_inr": 3500,
@@ -2583,9 +2226,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/travel-essentials/shlder/waistbag/ss-151449-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw0c261fe0/images/travel-essentials-shlderwaistbag-antm/hi-res/151449-1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2601,7 +2241,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 15800,
     "mrp_inr": 17500,
@@ -2612,9 +2251,6 @@
     ],
     "in_stock": true,
     "badge": "10% OFF",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/holborn/briefcase/ss-153071-1408.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw62768255/images/holborn-briefcase/hi-res/153071_1408_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2630,7 +2266,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 12600,
     "mrp_inr": 12600,
@@ -2640,17 +2275,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/aquarius/duffle/ss-140557-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwc45e606b/images/aquarius-duffle/hi-res/140557_1041_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
   {
     "sku": "ss-153603-1041",
-    "name": "CROSSOVER M 9.7%22 CROSSOVER M 9.7\"",
+    "name": "CROSSOVER M 9.7\"",
     "category": "duffle",
-    "collection": "crossover m 9.7%22",
+    "collection": "crossover",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2658,7 +2290,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 8700,
     "mrp_inr": 8700,
@@ -2669,17 +2300,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/urban-eye-dlx/crossover-m-9.7%22/ss-153603-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw77e25962/images/urban-eye-dlx-crossover/hi-res/153603_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-151685-2318",
-    "name": "BAILHANDLE 15.6%22 2 COMP BAILHANDLE 15.6\" 2 COMP",
+    "name": "BAILHANDLE 15.6\" 2 COMP",
     "category": "duffle",
-    "collection": "bailhandle 15.6%22 2 comp",
+    "collection": "bailhandle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2687,7 +2315,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 13200,
     "mrp_inr": 13200,
@@ -2697,9 +2324,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/karissa-evo/bailhandle-15.6%22-2-comp/ss-151685-2318.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwa1f66527/images/karissa-evo-bailhandle-2-comp/hi-res/151685_2318_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -2707,7 +2331,7 @@
     "sku": "ss-151353-1475",
     "name": "BOSTON BAG",
     "category": "duffle",
-    "collection": "boston bag",
+    "collection": "boston",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2715,7 +2339,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 9500,
     "mrp_inr": 9500,
@@ -2725,17 +2348,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/vickson/boston-bag/ss-151353-1475.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw3b495415/images/vickson-boston-bag/hi-res/151353_1475_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-148138-1041",
-    "name": "SPINNER TOTE 15.6%22 SPINNER TOTE 15.6\"",
+    "name": "SPINNER TOTE 15.6\"",
     "category": "duffle",
-    "collection": "spinner tote 15.6%22",
+    "collection": "spinner",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2743,7 +2363,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 31800,
     "mrp_inr": 31800,
@@ -2753,9 +2372,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/pro-dlx-6/spinner-tote-15.6%22/ss-148138-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw1819a055/images/pro-dlx-6-spinner-tote/hi-res/148138_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2763,7 +2379,7 @@
     "sku": "ss-149822-1041",
     "name": "SLING BAG",
     "category": "duffle",
-    "collection": "sling bag",
+    "collection": "sling",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2771,7 +2387,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 6600,
     "mrp_inr": 6600,
@@ -2782,9 +2397,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite-red/osler/sling-bag/ss-149822-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw256baf11/images/osler-sling-bag/hi-res/149822_1041_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
@@ -2792,7 +2404,7 @@
     "sku": "ss-142141-1041",
     "name": "CROSSOVER 9.7",
     "category": "duffle",
-    "collection": "crossover 9.7",
+    "collection": "crossover",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2800,7 +2412,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 3800,
     "mrp_inr": 3800,
@@ -2811,9 +2422,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/biz2go/crossover-9.7/ss-142141-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw38e13102/images/biz-2-go-crossover/hi-res/142141_1041_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
@@ -2821,7 +2429,7 @@
     "sku": "ss-153268-1388",
     "name": "DUFFLE 50/20",
     "category": "duffle",
-    "collection": "20",
+    "collection": "duffle",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2829,7 +2437,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 17200,
     "mrp_inr": 17200,
@@ -2839,17 +2446,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Duffle"
-    ],
     "url": "https://www.samsonite.in/samsonite/relyon/duffle-50/20/ss-153268-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw69249a0f/images/relyon-duffle/hi-res/153268_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-121648-1041",
-    "name": "LTH STRAP  METAL TAG S LTH STRAP METAL TAG S",
+    "name": "LTH STRAP METAL TAG S",
     "category": "accessories",
-    "collection": "lth strap  metal tag s",
+    "collection": "lth",
     "shell_type": "soft",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2857,7 +2461,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 300,
     "mrp_inr": 300,
@@ -2871,17 +2474,14 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Accessories"
-    ],
     "url": "https://www.samsonite.in/samsonite/im-t%40g/lth-strap--metal-tag-s/ss-121648-1041.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwae86f7c9/images/im-tag-lth-strap-metal-tag/hi-res/121648_1041_hi-res_FRONTCLOSE_1.jpg?sw=200&sh=300"
   },
   {
     "sku": "ss-164699-1451",
-    "name": "LPT SLV 141 HARRY POTTER LPT SLV 14.1 HARRY POTTER",
+    "name": "LPT SLV 14.1 HARRY POTTER",
     "category": "luggage",
-    "collection": "lpt slv 141 harry potter",
+    "collection": "lpt",
     "shell_type": "hard",
     "size_type": "medium",
     "size_cm": "See product page",
@@ -2889,7 +2489,6 @@
     "volume": "",
     "weight": "",
     "warranty": "",
-    "description": "",
     "specs": {},
     "price_inr": 2900,
     "mrp_inr": 2900,
@@ -2899,9 +2498,6 @@
     ],
     "in_stock": true,
     "badge": "",
-    "features": [
-      "Luggage"
-    ],
     "url": "https://www.samsonite.in/toiis-ta/lpt-slv-141-harry-potter/ss-164699-1451.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dwa6e72af0/images/red-toiis-ta-lpt-slv-harry-potter/hi-res/164699-1451_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   }
