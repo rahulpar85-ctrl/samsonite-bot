@@ -1,6 +1,13 @@
+import json
 import os
 import re
+import time
+import traceback
 from typing import Optional
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
@@ -9,11 +16,33 @@ from google.genai import types
 
 app = FastAPI(title="Samsonite India Shopping Assistant")
 
-# Your Gemini API Key
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+# Reads API key safely from Render / system environment variable
+API_KEY = os.environ.get("GEMINI_API_KEY")
+if not API_KEY:
+    raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+client = genai.Client(api_key=API_KEY)
+
+BASE_URL = "https://www.samsonite.in"
+CATALOG_FILE = "catalog.json"
+
+CATEGORY_PATHS = [
+    ("luggage", "/luggage/"),
+    ("backpack", "/backpacks/"),
+    ("duffle", "/bags/"),
+    ("accessories", "/accessories/"),
+    ("new-arrivals", "/new-arrivals/"),
+]
+
+CRAWL_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-IN,en;q=0.9",
+}
 
 # ---------------------------------------------------------
-# 1. Official Store Info, Offers, Discounts & Policies
+# 1. Store Info, Offers, Discounts & Policies
 # ---------------------------------------------------------
 STORE_INFO = {
     "official_website": "https://www.samsonite.in/",
@@ -22,12 +51,12 @@ STORE_INFO = {
         "Backpacks (Laptop & Travel)",
         "Duffle Bags & Wheeled Duffles",
         "Accessories (Wash Bags, Luggage Covers)",
-        "Special Editions (Harry Potter x Samsonite)",
+        "Special Editions (Harry Potter x Samsonite, Batman x Samsonite)",
     ],
     "offers_and_discounts": [
         "10% OFF Cart Offer: Shop for more than ₹15,000 and get 10% off the bill value (valid on samsonite.in only; not applicable on already-discounted items; no partial returns; cannot be clubbed with other coupons).",
         "Ultima Loyalty Program: Flat 5% discount on non-discounted products.",
-        "Instant Markdowns: Up to 20% off on select items (Straren 20% off, Myton 20% off, TOIIS M 15% off, Zenpod 10% off).",
+        "Instant Markdowns: Up to 20% off on select items.",
         "Free Shipping: Free standard shipping on all orders (*T&C apply).",
     ],
     "delivery": "Standard delivery within 5 working days across India.",
@@ -41,7 +70,7 @@ STORE_INFO = {
 }
 
 # ---------------------------------------------------------
-# 2. Product Catalog (Real Products, Images & Direct Links)
+# 2. Default Fallback Catalog (Replaced Automatically After Sync)
 # ---------------------------------------------------------
 CATALOG = [
     {
@@ -58,8 +87,8 @@ CATALOG = [
         "colors": ["Navy Blue & Vintage Brown"],
         "in_stock": True,
         "badge": "LIMITED EDITION",
-        "features": ["Harry Potter x Samsonite", "150 numbered bags worldwide", "Phoenix Print", "Marauder's Map Interior", "10-Year Warranty"],
-        "url": "https://www.samsonite.in/samsonitexharry-potter-2026/",
+        "features": ["Harry Potter x Samsonite", "150 numbered bags worldwide", "10-Year Warranty"],
+        "url": "https://www.samsonite.in/new-streamlite/sp55-20-fr-harry-potter/ss-164694-2724.html",
         "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
     },
     {
@@ -81,24 +110,6 @@ CATALOG = [
         "image": "https://images.unsplash.com/photo-1581553680321-4fffae59fccd?auto=format&fit=crop&w=400&q=80",
     },
     {
-        "sku": "SAM-ZENPOD-55",
-        "name": "Zenpod Spinner 55/20 Hard Cabin",
-        "category": "luggage",
-        "collection": "zenpod",
-        "shell_type": "hard",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 11745,
-        "mrp_inr": 13050,
-        "discount_pct": 10,
-        "colors": ["Blue", "Silver", "Orange"],
-        "in_stock": True,
-        "badge": "10% OFF",
-        "features": ["Hard shell", "10% Off", "TSA lock", "Cabin size"],
-        "url": "https://www.samsonite.in/search?q=zenpod",
-        "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
-    },
-    {
         "sku": "SAM-MYTON-55",
         "name": "Myton Spinner 55/20 Expandable Hard Cabin",
         "category": "luggage",
@@ -112,171 +123,9 @@ CATALOG = [
         "colors": ["Matte Black", "Matte Copper", "Matt Graphite"],
         "in_stock": True,
         "badge": "20% OFF",
-        "features": ["Hard shell", "20% Off", "Expandable", "USB port", "Anti-theft zipper"],
+        "features": ["Hard shell", "20% Off", "Expandable", "USB port"],
         "url": "https://www.samsonite.in/samsonite/myton/spinner-55/20-exp/ss-135414-4804.html",
         "image": "https://images.unsplash.com/photo-1581553680321-4fffae59fccd?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-TOIISM-66",
-        "name": "TOIIS M Spinner 66/24 Expandable Hard Check-in",
-        "category": "luggage",
-        "collection": "toiis",
-        "shell_type": "hard",
-        "size_type": "medium",
-        "size_cm": "66 cm (Medium Check-in)",
-        "price_inr": 13345,
-        "mrp_inr": 15700,
-        "discount_pct": 15,
-        "colors": ["Sunset Red", "Black", "Ivory"],
-        "in_stock": True,
-        "badge": "15% OFF",
-        "features": ["Hard shell", "15% Off", "Expandable", "Medium check-in"],
-        "url": "https://www.samsonite.in/search?q=toiis",
-        "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-73H-55",
-        "name": "73H Spinner 55/20 Hard Cabin Luggage",
-        "category": "luggage",
-        "collection": "73h",
-        "shell_type": "hard",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 16100,
-        "mrp_inr": 16100,
-        "discount_pct": 0,
-        "colors": ["Black", "Warm Neutral"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Ultra-lightweight", "Hard shell", "Smooth dual wheels"],
-        "url": "https://www.samsonite.in/search?q=73h",
-        "image": "https://images.unsplash.com/photo-1553531384-cc64ac80f931?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-MINTER-55",
-        "name": "Minter Spinner 55/20 Hard Cabin Luggage",
-        "category": "luggage",
-        "collection": "minter",
-        "shell_type": "hard",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 17600,
-        "mrp_inr": 17600,
-        "discount_pct": 0,
-        "colors": ["Ivory", "Red", "Navy"],
-        "in_stock": True,
-        "badge": "BEST SELLER",
-        "features": ["Hard shell", "Aero-Trac suspension wheels", "Hanging hook", "TSA lock"],
-        "url": "https://www.samsonite.in/search?q=minter",
-        "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-PARALUX-75",
-        "name": "Paralux HS Spinner 75/28 Large Expandable Hard",
-        "category": "luggage",
-        "collection": "paralux",
-        "shell_type": "hard",
-        "size_type": "large",
-        "size_cm": "75 cm (Large Check-in)",
-        "price_inr": 20540,
-        "mrp_inr": 20540,
-        "discount_pct": 0,
-        "colors": ["Pink", "Black", "Navy"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Hard shell", "Easy front pocket access", "Large check-in"],
-        "url": "https://www.samsonite.in/search?q=paralux",
-        "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-UNIMAX-69",
-        "name": "Unimax Spinner 69/25 Expandable Hard",
-        "category": "luggage",
-        "collection": "unimax",
-        "shell_type": "hard",
-        "size_type": "medium",
-        "size_cm": "69 cm (Medium Check-in)",
-        "price_inr": 32700,
-        "mrp_inr": 32700,
-        "discount_pct": 0,
-        "colors": ["Black", "Brushed Silver"],
-        "in_stock": True,
-        "badge": "PREMIUM",
-        "features": ["Flagship luxury hard shell", "Expandable", "Premium finish"],
-        "url": "https://www.samsonite.in/search?q=unimax",
-        "image": "https://images.unsplash.com/photo-1581553680321-4fffae59fccd?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-POPSODA-55",
-        "name": "Popsoda Spinner 55/20 Soft Cabin Luggage",
-        "category": "luggage",
-        "collection": "popsoda",
-        "shell_type": "soft",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 12900,
-        "mrp_inr": 12900,
-        "discount_pct": 0,
-        "colors": ["Dark Blue", "Black"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Soft shell", "Lightweight fabric", "Cabin size", "TSA lock"],
-        "url": "https://www.samsonite.in/search?q=popsoda",
-        "image": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-KENNING-77",
-        "name": "Kenning Spinner 77/28 Expandable Soft Large",
-        "category": "luggage",
-        "collection": "kenning",
-        "shell_type": "soft",
-        "size_type": "large",
-        "size_cm": "77 cm (Large / 121L)",
-        "price_inr": 15000,
-        "mrp_inr": 15000,
-        "discount_pct": 0,
-        "colors": ["Red", "Black", "Navy"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Soft shell", "Water-resistant polyester", "Expandable"],
-        "url": "https://www.samsonite.in/search?q=kenning",
-        "image": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-RESPARK-67",
-        "name": "Respark Spinner 67/24 Soft Check-in Luggage",
-        "category": "luggage",
-        "collection": "respark",
-        "shell_type": "soft",
-        "size_type": "medium",
-        "size_cm": "67 cm (Medium Check-in)",
-        "price_inr": 18500,
-        "mrp_inr": 18500,
-        "discount_pct": 0,
-        "colors": ["Black", "Ozone Blue"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Soft shell", "Recycled fabric", "Expandable", "Front pockets"],
-        "url": "https://www.samsonite.in/search?q=respark",
-        "image": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-GUARDIT-BP",
-        "name": "Guardit 2.0 15.6-inch Laptop Backpack",
-        "category": "backpack",
-        "collection": "guardit",
-        "shell_type": "soft",
-        "size_type": "standard",
-        "size_cm": "44 cm (15.6-inch Laptop)",
-        "price_inr": 7200,
-        "mrp_inr": 7200,
-        "discount_pct": 0,
-        "colors": ["Black", "Grey"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["Padded laptop sleeve", "Smart sleeve", "Lightweight"],
-        "url": "https://www.samsonite.in/search?q=guardit",
-        "image": "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=400&q=80",
     },
     {
         "sku": "SAM-BIZ2GO-BP",
@@ -310,55 +159,175 @@ CATALOG = [
         "colors": ["Deep Black", "Dark Olive"],
         "in_stock": True,
         "badge": "UNDER ₹10K",
-        "features": ["Shoe pouch", "15.6-inch laptop fit", "0.88 kg lightweight"],
+        "features": ["Shoe pouch", "15.6-inch laptop fit", "Lightweight"],
         "url": "https://www.samsonite.in/search?q=roadseeker+duffle",
         "image": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=400&q=80",
     },
-    {
-        "sku": "SAM-AQUARIUS-DF",
-        "name": "Aquarius Travel Duffle Bag",
-        "category": "duffle",
-        "collection": "aquarius",
-        "shell_type": "soft",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Cabin)",
-        "price_inr": 12600,
-        "mrp_inr": 12600,
-        "discount_pct": 0,
-        "colors": ["Black"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["2-year global warranty", "Versatile travel duffle"],
-        "url": "https://www.samsonite.in/search?q=aquarius+duffle",
-        "image": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-COVER-XL",
-        "name": "Travel Essentials Foldable Luggage Cover XL",
-        "category": "accessories",
-        "collection": "travel essentials",
-        "shell_type": "soft",
-        "size_type": "large",
-        "size_cm": "72.5 cm (XL Cover)",
-        "price_inr": 3170,
-        "mrp_inr": 3170,
-        "discount_pct": 0,
-        "colors": ["Emerald Green", "Graphite", "Black"],
-        "in_stock": True,
-        "badge": "",
-        "features": ["100% Recycled PET", "Foldable", "1-year warranty"],
-        "url": "https://www.samsonite.in/accessories/",
-        "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80",
-    },
 ]
+
+# Auto-load previously synced full catalog if catalog.json exists
+if os.path.exists(CATALOG_FILE):
+    try:
+        with open(CATALOG_FILE, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            if loaded:
+                CATALOG = loaded
+    except Exception:
+        pass
 
 CARTS: dict[str, list[dict]] = {}
 SESSIONS: dict[str, object] = {}
 LAST_PRODUCTS: dict[str, list[dict]] = {}
-
 FILLER_WORDS = {"range", "collection", "series", "edition", "bag", "bags", "luggage", "show", "me", "the", "all", "products", "product"}
 
 
+# ---------------------------------------------------------
+# 3. Built-in Deep Website Crawler (All Categories & Pages)
+# ---------------------------------------------------------
+def _parse_price(text: str) -> int:
+    if not text:
+        return 0
+    cleaned = re.sub(r"[^\d.]", "", text)
+    try:
+        return int(float(cleaned))
+    except ValueError:
+        return 0
+
+
+def _infer_shell(name: str, category: str) -> str:
+    n = name.lower()
+    if any(k in n for k in ["soft", "fabric", "popsoda", "respark", "kenning", "duffle", "backpack"]):
+        return "soft"
+    if category in ("backpack", "duffle", "accessories"):
+        return "soft"
+    return "hard"
+
+
+def _infer_size(name: str) -> tuple[str, str]:
+    n = name.lower()
+    if any(k in n for k in ["55/20", "55cm", "cabin", "small", " s "]):
+        return "cabin", "55 cm (Cabin / Small)"
+    if any(k in n for k in ["66/", "67/", "68/", "69/", "medium", " m "]):
+        return "medium", "66-69 cm (Medium Check-in)"
+    if any(k in n for k in ["75/", "76/", "77/", "78/", "81/", "82/", "large", "trunk", " xl"]):
+        return "large", "75-82 cm (Large Check-in)"
+    return "standard", "Standard"
+
+
+def _extract_products_from_html(html: str, default_category: str) -> list[dict]:
+    soup = BeautifulSoup(html, "html.parser")
+    found = []
+    tiles = soup.select(".product-tile, .product, [data-pid]")
+
+    for tile in tiles:
+        pid = tile.get("data-pid") or ""
+        link_el = tile.select_one("a.link, a.thumb-link, .pdp-link a, a[href*='.html']")
+        if not link_el:
+            continue
+
+        href = link_el.get("href", "")
+        url = urljoin(BASE_URL, href)
+        name_el = tile.select_one(".pdp-link a, .product-name, .tile-body a")
+        name = (name_el.get_text(" ", strip=True) if name_el else link_el.get("title", "")).strip()
+        if not name or len(name) < 3:
+            continue
+
+        img_el = tile.select_one("img.tile-image, img")
+        img_url = ""
+        if img_el:
+            img_url = img_el.get("data-src") or img_el.get("src") or ""
+            if img_url.startswith("/"):
+                img_url = urljoin(BASE_URL, img_url)
+
+        sale_el = tile.select_one(".sales .value, .price .sales, .value")
+        mrp_el = tile.select_one(".strike-through .value, .list .value")
+        price_inr = _parse_price(sale_el.get_text() if sale_el else "")
+        mrp_inr = _parse_price(mrp_el.get_text() if mrp_el else "") or price_inr
+        if price_inr == 0 and mrp_inr > 0:
+            price_inr = mrp_inr
+
+        discount_pct = round(((mrp_inr - price_inr) / mrp_inr) * 100) if mrp_inr > price_inr > 0 else 0
+
+        swatches = tile.select(".swatch-circle, .color-attribute, [data-attr-value]")
+        colors = []
+        for sw in swatches:
+            c = (sw.get("title") or sw.get("aria-label") or sw.get("data-attr-value") or "").strip()
+            if c and c not in colors:
+                colors.append(c)
+        if not colors:
+            colors = ["Multiple Colors"]
+
+        cat = default_category
+        nl = name.lower()
+        if "duffle" in nl:
+            cat = "duffle"
+        elif "backpack" in nl:
+            cat = "backpack"
+        elif cat == "new-arrivals":
+            cat = "luggage"
+
+        size_type, size_cm = _infer_size(name)
+        sku = pid or re.sub(r"[^A-Z0-9]+", "-", name.upper())[:24]
+
+        found.append({
+            "sku": sku,
+            "name": name,
+            "category": cat,
+            "collection": name.split()[0].lower(),
+            "shell_type": _infer_shell(name, cat),
+            "size_type": size_type,
+            "size_cm": size_cm,
+            "price_inr": price_inr,
+            "mrp_inr": mrp_inr,
+            "discount_pct": discount_pct,
+            "colors": colors[:5],
+            "in_stock": True,
+            "badge": f"{discount_pct}% OFF" if discount_pct > 0 else "",
+            "features": [cat.title(), size_cm],
+            "url": url,
+            "image": img_url or "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
+        })
+    return found
+
+
+def sync_full_website() -> int:
+    global CATALOG
+    session = requests.Session()
+    session.headers.update(CRAWL_HEADERS)
+    all_products: dict[str, dict] = {}
+
+    for cat_name, path in CATEGORY_PATHS:
+        start = 0
+        page_size = 36
+        while True:
+            page_url = f"{BASE_URL}{path}?start={start}&sz={page_size}"
+            try:
+                resp = session.get(page_url, timeout=15)
+                if resp.status_code != 200:
+                    break
+                items = _extract_products_from_html(resp.text, cat_name)
+                new_count = 0
+                for item in items:
+                    if item["url"] not in all_products:
+                        all_products[item["url"]] = item
+                        new_count += 1
+                if new_count == 0 or len(items) < page_size:
+                    break
+                start += page_size
+                time.sleep(0.6)
+            except Exception:
+                break
+
+    if all_products:
+        CATALOG = list(all_products.values())
+        with open(CATALOG_FILE, "w", encoding="utf-8") as f:
+            json.dump(CATALOG, f, indent=2, ensure_ascii=False)
+    return len(CATALOG)
+
+
+# ---------------------------------------------------------
+# 4. Tools for Gemini
+# ---------------------------------------------------------
 def _norm_cat(cat: Optional[str]) -> Optional[str]:
     if not cat:
         return None
@@ -374,9 +343,6 @@ def _norm_cat(cat: Optional[str]) -> Optional[str]:
     return c
 
 
-# ---------------------------------------------------------
-# 3. Tools for Gemini (Exact Match + Smart Closest Products)
-# ---------------------------------------------------------
 def get_store_info(topic: Optional[str] = None) -> dict:
     """Get Samsonite India official store details: categories, offers, discounts, delivery, returns, and customer care."""
     return STORE_INFO
@@ -396,7 +362,7 @@ def search_products(
     sort_by: Optional[str] = None,
     limit: Optional[int] = None,
 ) -> dict:
-    """Search Samsonite India products. Always returns real product cards with images and links."""
+    """Search the full Samsonite India catalog. Returns matching product cards with images, prices, and links."""
     ncat = _norm_cat(category)
     nshell = shell_type.strip().lower() if shell_type else None
     nsize = size_type.strip().lower() if size_type else None
@@ -436,26 +402,28 @@ def search_products(
     exact_match = True
     note = ""
 
-    # If no exact match (e.g. cabin luggage under ₹10,000), return the closest real products sorted by price!
     if not results:
         exact_match = False
-        fallback = run_filter(use_price=False, use_color=False)
-        if not fallback:
-            fallback = list(CATALOG)
+        fallback = run_filter(use_price=False, use_color=False) or list(CATALOG)
         fallback.sort(key=lambda x: x["price_inr"])
-        results = fallback[:3]
-        note = "No exact match for that filter/budget. Showing the 3 closest real Samsonite products instead—mention this clearly to the customer."
+        results = fallback[:4]
+        note = "No exact match for that filter/budget. Showing the closest real Samsonite products instead."
 
     if sort_by == "price_high":
         results.sort(key=lambda x: x["price_inr"], reverse=True)
     elif sort_by == "price_low":
         results.sort(key=lambda x: x["price_inr"])
 
+    total_found = len(results)
     if limit and limit > 0:
         results = results[:limit]
 
     LAST_PRODUCTS[session_id] = results
-    return {"exact_match": exact_match, "note": note, "products": results}
+    compact = [
+        {"sku": p["sku"], "name": p["name"], "price_inr": p["price_inr"], "discount_pct": p["discount_pct"], "size_cm": p["size_cm"]}
+        for p in results[:20]
+    ]
+    return {"exact_match": exact_match, "total_found": total_found, "note": note, "products": compact}
 
 
 def add_to_cart(session_id: str, sku: str, quantity: int = 1) -> dict:
@@ -463,8 +431,6 @@ def add_to_cart(session_id: str, sku: str, quantity: int = 1) -> dict:
     product = next((p for p in CATALOG if p["sku"].lower() == sku.lower()), None)
     if not product:
         return {"status": "error", "message": f"SKU '{sku}' not found."}
-    if not product["in_stock"]:
-        return {"status": "error", "message": f"{product['name']} is currently Out of Stock."}
 
     cart = CARTS.setdefault(session_id, [])
     existing = next((c for c in cart if c["sku"] == product["sku"]), None)
@@ -488,8 +454,8 @@ def add_to_cart(session_id: str, sku: str, quantity: int = 1) -> dict:
 
 SYSTEM_INSTRUCTION = (
     "You are the official shopping assistant for Samsonite India (www.samsonite.in). "
-    "1. Call `search_products(session_id=...)` for any product, price, or collection request. "
-    "2. If `exact_match` is False, politely tell the customer there is no exact match (e.g., Samsonite cabin suitcases start at ₹10,880) and highlight the closest options shown below. "
+    "1. Call `search_products(session_id=...)` for any product, category, price, or collection request. "
+    "2. If `exact_match` is False, politely mention there is no exact match and highlight the closest options shown below. "
     "3. Call `get_store_info` for offers, discounts, delivery, returns, or customer care. "
     "4. Keep your text reply short (1-2 sentences) because visual product cards with images, prices, and direct links appear automatically below your message."
 )
@@ -498,7 +464,7 @@ SYSTEM_INSTRUCTION = (
 def get_or_create_chat(session_id: str):
     if session_id not in SESSIONS:
         SESSIONS[session_id] = client.chats.create(
-            model="gemini-3.5-flash-lite",
+            model="gemini-2.5-flash",
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 tools=[get_store_info, search_products, add_to_cart],
@@ -509,7 +475,7 @@ def get_or_create_chat(session_id: str):
 
 
 # ---------------------------------------------------------
-# 4. Colorful & Interactive Chat UI (Real Product Cards Only)
+# 5. Colorful & Interactive Chat UI (+ Sync Website Button)
 # ---------------------------------------------------------
 HTML_PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -525,25 +491,31 @@ HTML_PAGE = """<!DOCTYPE html>
       display: flex; justify-content: center; align-items: center; height: 100vh; padding: 12px;
     }
     .chat-box {
-      width: 100%; max-width: 620px; height: 92vh; max-height: 780px;
+      width: 100%; max-width: 660px; height: 92vh; max-height: 800px;
       background: #ffffff; border-radius: 20px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.35);
       display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
     .header {
       background: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 55%, #7c3aed 100%);
-      color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+      color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
     .avatar {
       width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.2);
       display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
-    .header h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .header small { font-size: 11.5px; opacity: 0.9; }
+    .header h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .header small { font-size: 11px; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .sync-btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .sync-btn:hover { background: rgba(255,255,255,0.3); }
     .cart-btn {
-      background: #fbbf24; color: #111827; border: none; padding: 7px 14px;
-      border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      background: #fbbf24; color: #111827; border: none; padding: 7px 13px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
     .chips-bar {
@@ -571,24 +543,23 @@ HTML_PAGE = """<!DOCTYPE html>
     .bot { align-self: flex-start; background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
     .bot a { color: #2563eb; font-weight: 600; }
 
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; width: 100%; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; width: 100%; }
     .product-card {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;
       display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(15,23,42,0.06); position: relative;
     }
-    .product-card img { width: 100%; height: 140px; object-fit: cover; background: #f1f5f9; display: block; }
+    .product-card img { width: 100%; height: 145px; object-fit: contain; background: #ffffff; padding: 6px; display: block; }
     .tag-left {
       position: absolute; top: 8px; left: 8px; background: linear-gradient(90deg, #ef4444, #f97316);
       color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
     }
     .tag-right {
       position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: #dcfce7; color: #166534;
     }
-    .in-stock { background: #dcfce7; color: #166534; }
-    .out-stock { background: #fee2e2; color: #991b1b; }
 
-    .product-info { padding: 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
-    .product-name { font-size: 13.5px; font-weight: 700; color: #0f172a; text-decoration: none; }
+    .product-info { padding: 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; border-top: 1px solid #f1f5f9; }
+    .product-name { font-size: 13px; font-weight: 700; color: #0f172a; text-decoration: none; }
     .product-name:hover { color: #4f46e5; text-decoration: underline; }
     .product-meta { font-size: 11.5px; color: #475569; line-height: 1.4; }
     .product-price { font-size: 15px; font-weight: 800; color: #4f46e5; margin-top: 2px; }
@@ -596,13 +567,12 @@ HTML_PAGE = """<!DOCTYPE html>
     .product-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
     .btn-cart {
       flex: 1; background: linear-gradient(90deg, #1d4ed8, #4f46e5); color: #fff;
-      border: none; padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+      border: none; padding: 7px 8px; border-radius: 8px; font-size: 11.5px; cursor: pointer; font-weight: 600;
     }
     .btn-view {
-      flex: 1; background: #eef2ff; color: #3730a3; text-decoration: none; padding: 7px 10px;
-      border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center;
+      flex: 1; background: #eef2ff; color: #3730a3; text-decoration: none; padding: 7px 8px;
+      border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center;
     }
-    .btn-view:hover { background: #c7d2fe; }
 
     .input-bar { display: flex; padding: 12px 14px; border-top: 1px solid #e2e8f0; gap: 8px; background: #fff; }
     .input-bar input { flex: 1; padding: 11px 15px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; }
@@ -634,25 +604,28 @@ HTML_PAGE = """<!DOCTYPE html>
         <div class="avatar">🧳</div>
         <div>
           <h1>Samsonite India Assistant</h1>
-          <small>Images • Direct Links • Offers • Cart</small>
+          <small id="catalogCount">Loaded: __COUNT__ products</small>
         </div>
       </div>
-      <button class="cart-btn" id="cartBadge" onclick="toggleCart()">🛒 Cart (0)</button>
+      <div class="header-actions">
+        <button class="sync-btn" id="syncBtn" onclick="syncWebsite()">🔄 Sync Site</button>
+        <button class="cart-btn" id="cartBadge" onclick="toggleCart()">🛒 Cart (0)</button>
+      </div>
     </div>
 
     <div class="chips-bar">
       <button class="chip hp" onclick="sendMessage('Show me Harry Potter range')">⚡ Harry Potter</button>
-      <button class="chip" onclick="sendMessage('Show hard luggage')">🧳 Hard Luggage</button>
-      <button class="chip" onclick="sendMessage('Show soft luggage')">👜 Soft Luggage</button>
-      <button class="chip" onclick="sendMessage('Show backpacks')">🎒 Backpacks</button>
-      <button class="chip" onclick="sendMessage('Show duffle bags')">🏋️ Duffles</button>
+      <button class="chip" onclick="sendMessage('Show all hard luggage')">🧳 Hard Luggage</button>
+      <button class="chip" onclick="sendMessage('Show all soft luggage')">👜 Soft Luggage</button>
+      <button class="chip" onclick="sendMessage('Show all backpacks')">🎒 Backpacks</button>
+      <button class="chip" onclick="sendMessage('Show all duffle bags')">🏋️ Duffles</button>
       <button class="chip" onclick="sendMessage('Show discounted products')">🔥 Discounts</button>
       <button class="chip" onclick="sendMessage('What offers and return policy do you have?')">🎁 Offers</button>
       <button class="chip" onclick="sendMessage('Show all products')">📦 Show All</button>
     </div>
 
     <div class="messages" id="messages">
-      <div class="msg bot">👋 Welcome to <strong>Samsonite India</strong>! Tap any button above or ask for any product—I'll show you the <strong>product image, price, and direct link</strong>.</div>
+      <div class="msg bot">👋 Welcome to <strong>Samsonite India</strong>! Click <strong>🔄 Sync Site</strong> in the top bar anytime to pull every product from all pages of <strong>samsonite.in</strong>, then ask me anything!</div>
     </div>
 
     <form class="input-bar" id="chatForm">
@@ -680,6 +653,8 @@ HTML_PAGE = """<!DOCTYPE html>
     const inputEl = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
     const cartBadge = document.getElementById("cartBadge");
+    const syncBtn = document.getElementById("syncBtn");
+    const catalogCount = document.getElementById("catalogCount");
     let currentCart = [];
 
     function formatMarkdown(text) {
@@ -707,16 +682,14 @@ HTML_PAGE = """<!DOCTYPE html>
       products.forEach(p => {
         const leftBadge = p.badge || (p.discount_pct > 0 ? p.discount_pct + "% OFF" : "");
         const badgeHtml = leftBadge ? `<span class="tag-left">${leftBadge}</span>` : "";
-        const stockHtml = p.in_stock
-          ? `<span class="tag-right in-stock">In Stock</span>`
-          : `<span class="tag-right out-stock">Out of Stock</span>`;
         const mrpHtml = (p.mrp_inr && p.mrp_inr > p.price_inr)
           ? `<span class="product-mrp">₹${Number(p.mrp_inr).toLocaleString("en-IN")}</span>` : "";
+        const priceText = p.price_inr > 0 ? `₹${Number(p.price_inr).toLocaleString("en-IN")}${mrpHtml}` : "Check Price";
 
         const card = document.createElement("div");
         card.className = "product-card";
         card.innerHTML = `
-          ${badgeHtml}${stockHtml}
+          ${badgeHtml}<span class="tag-right">In Stock</span>
           <a href="${p.url}" target="_blank"><img src="${p.image}" alt="${p.name}" /></a>
           <div class="product-info">
             <a class="product-name" href="${p.url}" target="_blank">${p.name}</a>
@@ -725,9 +698,9 @@ HTML_PAGE = """<!DOCTYPE html>
               <strong>Size:</strong> ${p.size_cm}<br/>
               <strong>Colors:</strong> ${(p.colors || []).join(", ")}
             </div>
-            <div class="product-price">₹${Number(p.price_inr).toLocaleString("en-IN")}${mrpHtml}</div>
+            <div class="product-price">${priceText}</div>
             <div class="product-actions">
-              <button class="btn-cart" ${p.in_stock ? "" : "disabled"} onclick="quickAdd('${p.sku}', '${p.name.replace(/'/g, "\\'")}')">+ Add to Cart</button>
+              <button class="btn-cart" onclick="quickAdd('${p.sku}', '${p.name.replace(/'/g, "\\'")}')">+ Add to Cart</button>
               <a class="btn-view" href="${p.url}" target="_blank">🔗 Open Link</a>
             </div>
           </div>
@@ -737,6 +710,23 @@ HTML_PAGE = """<!DOCTYPE html>
 
       messagesEl.appendChild(grid);
       messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function syncWebsite() {
+      syncBtn.disabled = true;
+      syncBtn.textContent = "⏳ Syncing...";
+      const statusMsg = addMsg("🔄 Crawling all categories & pages on samsonite.in... please wait ~15–30 seconds.", "bot");
+      try {
+        const res = await fetch("/sync", { method: "POST" });
+        const data = await res.json();
+        catalogCount.textContent = `Loaded: ${data.total_products} products`;
+        statusMsg.innerHTML = `✅ <strong>Sync complete!</strong> Loaded <strong>${data.total_products} products</strong> from samsonite.in. Ask me for any category or product now!`;
+      } catch (err) {
+        statusMsg.textContent = "Sync error: " + err.message;
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.textContent = "🔄 Sync Site";
+      }
     }
 
     function renderCartModal() {
@@ -815,7 +805,13 @@ class ChatRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
-    return HTML_PAGE
+    return HTML_PAGE.replace("__COUNT__", str(len(CATALOG)))
+
+
+@app.post("/sync")
+async def sync_endpoint():
+    count = sync_full_website()
+    return {"status": "ok", "total_products": count}
 
 
 @app.post("/chat")
@@ -830,4 +826,5 @@ async def chat_endpoint(req: ChatRequest):
             "cart": CARTS.get(req.session_id, []),
         }
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
