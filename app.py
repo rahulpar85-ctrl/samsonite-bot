@@ -26,6 +26,17 @@ client = genai.Client(api_key=API_KEY)
 BASE_URL = "https://www.samsonite.in"
 CATALOG_FILE = "catalog.json"
 EMBED_CACHE_FILE = "catalog_embeddings.json"
+HF_EMBED_FILE = "catalog_hf_embeddings.json"
+
+HF_EMBEDDINGS: dict[str, list[float]] = {}
+if os.path.exists(HF_EMBED_FILE):
+    try:
+        with open(HF_EMBED_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, dict):
+                HF_EMBEDDINGS = data
+    except Exception:
+        HF_EMBEDDINGS = {}
 
 CATEGORY_PATHS = [
     ("luggage", "/luggage/"),
@@ -147,78 +158,6 @@ CATALOG = [
         "url": "https://www.samsonite.in/new-streamlite/sp55-20-fr-harry-potter/ss-164694-2724.html",
         "image": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
     },
-    {
-        "sku": "SAM-STRAREN-55",
-        "name": "Straren Spinner 55/20 Hard Cabin",
-        "category": "luggage",
-        "collection": "straren",
-        "shell_type": "hard",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 10880,
-        "mrp_inr": 13600,
-        "discount_pct": 20,
-        "colors": ["Black", "Navy", "Silver"],
-        "in_stock": True,
-        "badge": "20% OFF",
-        "features": ["Hard shell", "20% Off", "TSA lock", "Cabin size"],
-        "url": "https://www.samsonite.in/search?q=straren",
-        "image": "https://images.unsplash.com/photo-1581553680321-4fffae59fccd?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-MYTON-55",
-        "name": "Myton Spinner 55/20 Expandable Hard Cabin",
-        "category": "luggage",
-        "collection": "myton",
-        "shell_type": "hard",
-        "size_type": "cabin",
-        "size_cm": "55 cm (Small / Cabin)",
-        "price_inr": 11840,
-        "mrp_inr": 14800,
-        "discount_pct": 20,
-        "colors": ["Matte Black", "Matte Copper", "Matt Graphite"],
-        "in_stock": True,
-        "badge": "20% OFF",
-        "features": ["Hard shell", "20% Off", "Expandable", "USB port"],
-        "url": "https://www.samsonite.in/samsonite/myton/spinner-55/20-exp/ss-135414-4804.html",
-        "image": "https://images.unsplash.com/photo-1581553680321-4fffae59fccd?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-BIZ2GO-BP",
-        "name": "Biz2Go 15.6-inch Overnight Laptop Backpack",
-        "category": "backpack",
-        "collection": "biz2go",
-        "shell_type": "soft",
-        "size_type": "standard",
-        "size_cm": "45 cm (15.6-inch Laptop)",
-        "price_inr": 11500,
-        "mrp_inr": 11500,
-        "discount_pct": 0,
-        "colors": ["Black", "Deep Blue"],
-        "in_stock": True,
-        "badge": "POPULAR",
-        "features": ["Water-resistant", "Overnight compartment", "USB port"],
-        "url": "https://www.samsonite.in/search?q=biz2go",
-        "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-        "sku": "SAM-ROADSEEKER-DF",
-        "name": "Roadseeker Duffle S (Cabin Size)",
-        "category": "duffle",
-        "collection": "roadseeker",
-        "shell_type": "soft",
-        "size_type": "cabin",
-        "size_cm": "53 cm (50L / Cabin)",
-        "price_inr": 5600,
-        "mrp_inr": 5600,
-        "discount_pct": 0,
-        "colors": ["Deep Black", "Dark Olive"],
-        "in_stock": True,
-        "badge": "UNDER ₹10K",
-        "features": ["Shoe pouch", "15.6-inch laptop fit", "Lightweight"],
-        "url": "https://www.samsonite.in/search?q=roadseeker+duffle",
-        "image": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=400&q=80",
-    },
 ]
 
 if os.path.exists(CATALOG_FILE):
@@ -252,9 +191,6 @@ INTENT_SYNONYMS = {
     "sale": ["discount", "off", "deal", "markdown", "budget", "cheaper", "value"],
 }
 
-# ---------------------------------------------------------
-# 3. Search Document & Hybrid Retrieval Index
-# ---------------------------------------------------------
 PRODUCT_INDEX: dict[str, dict] = {}
 EMBEDDINGS_CACHE: dict[str, list[float]] = {}
 
@@ -347,7 +283,6 @@ def rebuild_search_index(compute_embeddings: bool = True) -> None:
             missing_texts.append((cache_key, text))
 
     if compute_embeddings and missing_texts:
-        # Cap per-request embedding batch so startup/sync stays fast
         batch = missing_texts[:80]
         try:
             res = client.models.embed_content(
@@ -371,7 +306,7 @@ rebuild_search_index(compute_embeddings=False)
 
 
 # ---------------------------------------------------------
-# 4. Built-in Website Crawler (Fallback Sync)
+# 3. Built-in Website Crawler (Fallback Sync)
 # ---------------------------------------------------------
 def _parse_price(text: str) -> int:
     if not text:
@@ -441,7 +376,7 @@ def _extract_products_from_html(html: str, default_category: str) -> list[dict]:
         colors = []
         for sw in swatches:
             c = (sw.get("title") or sw.get("aria-label") or sw.get("data-attr-value") or "").strip()
-            if c and c not in colors:
+            if c and "cm" not in c.lower() and c not in colors:
                 colors.append(c)
         if not colors:
             colors = ["Multiple Colors"]
@@ -474,7 +409,7 @@ def _extract_products_from_html(html: str, default_category: str) -> list[dict]:
             "badge": f"{discount_pct}% OFF" if discount_pct > 0 else "",
             "features": [cat.title(), size_cm],
             "url": url,
-            "image": img_url or "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80",
+            "image": img_url,
         })
     return found
 
@@ -497,7 +432,7 @@ def sync_full_website() -> int:
                 items = _extract_products_from_html(resp.text, cat_name)
                 new_count = 0
                 for item in items:
-                    if item["url"] not in all_products:
+                    if item["url"] not in all_products and item["image"]:
                         all_products[item["url"]] = item
                         new_count += 1
                 if new_count == 0 or len(items) < page_size:
@@ -516,7 +451,7 @@ def sync_full_website() -> int:
 
 
 # ---------------------------------------------------------
-# 5. Dynamic Retrieval Tools for Gemini
+# 4. Dynamic Retrieval Tools for Gemini
 # ---------------------------------------------------------
 def _norm_cat(cat: Optional[str]) -> Optional[str]:
     if not cat:
@@ -563,6 +498,14 @@ def _embed_query(text: str) -> Optional[list[float]]:
     return None
 
 
+def _hf_pairwise_similarity(sku_a: str, sku_b: str) -> float:
+    vec_a = HF_EMBEDDINGS.get(sku_a)
+    vec_b = HF_EMBEDDINGS.get(sku_b)
+    if not vec_a or not vec_b:
+        return 0.0
+    return max(0.0, _cosine_sim(vec_a, vec_b))
+
+
 def get_store_info(topic: Optional[str] = None) -> dict:
     """Get Samsonite India official store details: support/FAQs, shipping, returns, warranty, company info, account, social channels, offers, and legal policies."""
     return STORE_INFO
@@ -584,12 +527,11 @@ def search_products(
     sort_by: Optional[str] = None,
     limit: Optional[int] = None,
 ) -> dict:
-    """Intent-aware product search over Samsonite India catalog. Combines session memory, expanded synonyms, optional embeddings, and ranked related picks."""
+    """Intent-aware product search over Samsonite India catalog."""
     prev = SEARCH_STATE.get(session_id, {}) if refine_previous else {}
 
     ncat = _norm_cat(category) if category is not None else prev.get("category")
     if category is not None and _norm_cat(category) != prev.get("category"):
-        # Category switched: reset narrower shell/size unless explicitly re-supplied
         nshell = shell_type.strip().lower() if shell_type else None
         nsize = size_type.strip().lower() if size_type else None
     else:
@@ -606,6 +548,8 @@ def search_products(
     query_tokens = _expand_query_tokens(query_summary, semantic_queries)
     query_vec = _embed_query(query_summary) if EMBEDDINGS_CACHE else None
 
+    anchor_skus = [s for s in (prev.get("last_skus") or []) if s in HF_EMBEDDINGS]
+
     scored_exact: list[tuple[float, dict]] = []
     scored_all: list[tuple[float, dict]] = []
 
@@ -614,20 +558,23 @@ def search_products(
         doc_tokens = entry["tokens"]
         price = int(item.get("price_inr") or 0)
 
-        # Lexical overlap score
         overlap = len(query_tokens & doc_tokens)
         lex_score = overlap / max(1.0, math.sqrt(len(query_tokens) + 1.0))
         if keyword and keyword.lower() in item.get("name", "").lower():
             lex_score += 2.5
 
-        # Semantic embedding similarity (when cached)
         emb_score = 0.0
         if query_vec:
             doc_vec = EMBEDDINGS_CACHE.get(entry["cache_key"])
             if doc_vec:
                 emb_score = max(0.0, _cosine_sim(query_vec, doc_vec)) * 4.0
 
-        # Soft facet boosts / penalties
+        hf_bonus = 0.0
+        if anchor_skus and sku in HF_EMBEDDINGS:
+            sims = [_hf_pairwise_similarity(a, sku) for a in anchor_skus[:3]]
+            if sims:
+                hf_bonus = (sum(sims) / len(sims)) * 1.5
+
         facet_score = 0.0
         hard_mismatch = False
 
@@ -664,7 +611,7 @@ def search_products(
         if nstock and not item.get("in_stock", True):
             hard_mismatch = True
 
-        total_score = lex_score + emb_score + facet_score
+        total_score = lex_score + emb_score + hf_bonus + facet_score
         if int(item.get("discount_pct") or 0) > 0 and (ndisc or "sale" in query_tokens or "deal" in query_tokens):
             total_score += 0.8
 
@@ -685,7 +632,6 @@ def search_products(
     results = [item for _, item in primary_pool]
     total_found = len(results)
 
-    # Related alternatives: adjacent category/collection items not already in top results
     top_n = limit if (limit and limit > 0) else 8
     shown = results[:top_n]
     shown_skus = {p.get("sku") for p in shown}
@@ -693,22 +639,22 @@ def search_products(
     related: list[dict] = []
     if shown:
         anchor = shown[0]
+        anchor_sku = str(anchor.get("sku") or "")
         anchor_col = (anchor.get("collection") or "").split()[0].lower()
         anchor_price = int(anchor.get("price_inr") or 0)
         rel_scored = []
         for _, item in scored_all:
-            if item.get("sku") in shown_skus:
+            sku_i = str(item.get("sku") or "")
+            if sku_i in shown_skus:
                 continue
-            r_score = 0.0
+            r_score = _hf_pairwise_similarity(anchor_sku, sku_i) * 3.0
             if anchor_col and anchor_col in item.get("name", "").lower():
-                r_score += 3.0
+                r_score += 2.5
             if item.get("category") == anchor.get("category"):
                 r_score += 1.0
             p = int(item.get("price_inr") or 0)
-            if anchor_price > 0 and p > 0:
-                diff_ratio = abs(p - anchor_price) / anchor_price
-                if diff_ratio <= 0.35:
-                    r_score += 1.5
+            if anchor_price > 0 and p > 0 and abs(p - anchor_price) / anchor_price <= 0.35:
+                r_score += 1.5
             rel_scored.append((r_score, item))
         rel_scored.sort(key=lambda x: x[0], reverse=True)
         related = [item for _, item in rel_scored[:4]]
@@ -794,7 +740,6 @@ SYSTEM_INSTRUCTION = (
     "You are the official shopping assistant for Samsonite India (www.samsonite.in). "
     "1. For any product, trip scenario, gift idea, or follow-up refinement ('cheaper', 'in black', 'cabin version'), "
     "call `search_products(session_id=..., semantic_queries=[...], refine_previous=True/False)`. "
-    "Include 2-4 intent phrases in `semantic_queries` capturing the user's underlying need. "
     "2. Only state prices, SKUs, discounts, or URLs returned by tools; never invent product specs. "
     "3. If `exact_match` is False, briefly note that no strict filter match existed and point to the closest options & related picks shown below. "
     "4. Call `get_store_info` for Support/FAQs, delivery, returns, warranty, contact info, fake website alerts, company info, careers, store locator, sustainability, account/track order, loyalty program, social channels, or legal policies. "
@@ -816,7 +761,7 @@ def get_or_create_chat(session_id: str):
 
 
 # ---------------------------------------------------------
-# 6. Samsonite India Official Theme UI
+# 5. Samsonite India Official Theme UI
 # ---------------------------------------------------------
 HTML_PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -1004,6 +949,9 @@ HTML_PAGE = """<!DOCTYPE html>
 
     function renderGrid(products, labelText) {
       if (!products || products.length === 0) return;
+      const valid = products.filter(p => p && p.image && p.name);
+      if (valid.length === 0) return;
+
       if (labelText) {
         const lbl = document.createElement("div");
         lbl.className = "section-label";
@@ -1013,8 +961,7 @@ HTML_PAGE = """<!DOCTYPE html>
       const grid = document.createElement("div");
       grid.className = "product-grid";
 
-      products.forEach(p => {
-        if (!p.image) return;
+      valid.forEach(p => {
         const leftBadge = p.badge || (p.discount_pct > 0 ? p.discount_pct + "% OFF" : "");
         const badgeHtml = leftBadge ? `<span class="tag-left">${leftBadge}</span>` : "";
         const mrpHtml = (p.mrp_inr && p.mrp_inr > p.price_inr)
@@ -1025,7 +972,7 @@ HTML_PAGE = """<!DOCTYPE html>
         card.className = "product-card";
         card.innerHTML = `
           ${badgeHtml}<span class="tag-right">In Stock</span>
-          <a href="${p.url}" target="_blank"><img src="${p.image}" alt="${p.name}" /></a>
+          <a href="${p.url}" target="_blank"><img src="${p.image}" alt="${p.name}" onerror="this.closest('.product-card').style.display='none'" /></a>
           <div class="product-info">
             <a class="product-name" href="${p.url}" target="_blank">${p.name}</a>
             <div class="product-meta">
