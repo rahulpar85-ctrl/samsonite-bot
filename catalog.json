@@ -1554,6 +1554,29 @@
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw0130217b/images/tenet-laptop-backpack/hi-res/XA80001-1408_hi-res_FRONT34_1.jpg?sw=200&sh=300"
   },
   {
+    "sku": "ss-146108-7186",
+    "name": "BACKPACK 14.1\" STRAP",
+    "category": "backpack",
+    "collection": "backpack",
+    "shell_type": "soft",
+    "size_type": "medium",
+    "size_cm": "See product page",
+    "price_inr": 7500,
+    "mrp_inr": 7500,
+    "discount_pct": 0,
+    "colors": [
+      "7186",
+      "1041"
+    ],
+    "in_stock": true,
+    "badge": "",
+    "features": [
+      "Backpack"
+    ],
+    "url": "https://www.samsonite.in/samsonite/prudence-eco/backpack-14.1%22-strap/ss-146108-7186.html",
+    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw4c6836dd/images/prudence-eco-backpack-strap-antm/hi-res/146108_7186_hi-res_FRONT34_1.JPG?sw=200&sh=300"
+  },
+  {
     "sku": "ss-145900-1041",
     "name": "LAPTOP BACKPACK M",
     "category": "backpack",
@@ -1596,29 +1619,6 @@
     ],
     "url": "https://www.samsonite.in/samsonite/relyon/backpack-s-14.1%22/ss-153265-1388.html",
     "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw8e641688/images/relyon-backpack-s/hi-res/153265_1388_hi-res_FRONT34_1.jpg?sw=200&sh=300"
-  },
-  {
-    "sku": "ss-146108-7186",
-    "name": "BACKPACK 14.1\" STRAP",
-    "category": "backpack",
-    "collection": "backpack",
-    "shell_type": "soft",
-    "size_type": "medium",
-    "size_cm": "See product page",
-    "price_inr": 7500,
-    "mrp_inr": 7500,
-    "discount_pct": 0,
-    "colors": [
-      "7186",
-      "1041"
-    ],
-    "in_stock": true,
-    "badge": "",
-    "features": [
-      "Backpack"
-    ],
-    "url": "https://www.samsonite.in/samsonite/prudence-eco/backpack-14.1%22-strap/ss-146108-7186.html",
-    "image": "https://www.samsonite.in/dw/image/v2/AAWQ_PRD/on/demandware.static/-/Sites-Samsonite/default/dw4c6836dd/images/prudence-eco-backpack-strap-antm/hi-res/146108_7186_hi-res_FRONT34_1.JPG?sw=200&sh=300"
   },
   {
     "sku": "ss-145995-1041",
