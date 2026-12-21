@@ -171,6 +171,41 @@ def _query_embedding(text: str) -> list[float]:
         return []
 
 
+
+def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
+    """Keep only product cards referenced in the assistant's reply when possible."""
+    if not products or not reply:
+        return products
+    low_reply = reply.lower()
+    # Extract candidate collection/model tokens from reply
+    matched = []
+    seen_keys = set()
+    for p in products:
+        name = str(p.get("name") or "").strip()
+        sku = str(p.get("sku") or "").strip().lower()
+        sku_off = str(p.get("sku_official") or "").strip().lower()
+        name_low = name.lower()
+        # Check exact SKU or significant words from product name (e.g. "ozlo", "straren", "virtuosa", "roadseeker", "minter")
+        tokens = [
+            tok for tok in name_low.replace("/", " ").replace("-", " ").split()
+            if len(tok) >= 4 and tok not in {"spinner", "exp", "with", "from", "samsonite", "hardside", "softside", "large", "medium", "small"}
+        ]
+        hit = False
+        if sku and sku in low_reply:
+            hit = True
+        elif sku_off and sku_off in low_reply:
+            hit = True
+        elif name_low and name_low in low_reply:
+            hit = True
+        elif any(tok in low_reply for tok in tokens[:2]):
+            hit = True
+        if hit:
+            dedup = sku_off or sku or name_low
+            if dedup not in seen_keys:
+                seen_keys.add(dedup)
+                matched.append(p)
+    return matched if matched else products
+
 def _serialize_product(x: dict) -> dict:
     return {
         "sku": x.get("sku") or "",
@@ -505,7 +540,7 @@ SYSTEM_INSTRUCTION = (
     "Use search_products with appropriate slots (category, color, size_query, shell_preference, trip_type, min_price_inr, max_price_inr, sort_by) for shopping queries. "
     "Use compare_products for comparisons; add_to_cart / update_cart_qty / remove_from_cart / clear_cart for bag changes; "
     "get_store_info for policies/promos/fraud alerts; and route_support_request for order tracking, repairs, warranty claims, or B2B quotes. "
-    "When results are empty or very broad, ask 1-2 brief clarifying questions (trip length, cabin vs. check-in, budget) and mention the closest alternatives. "
+    "Only recommend specific product names, SKUs, and prices that came from search_products or compare_products results; do not invent or mix in unrelated cards. When results are empty or very broad, ask 1-2 brief clarifying questions (trip length, cabin vs. check-in, budget) and mention the closest alternatives. "
     "Politely refuse purely non-shopping requests (coding, homework, politics, trivia) in one short sentence and redirect to Samsonite India."
 )
 
@@ -657,10 +692,21 @@ HTML_PAGE = """<!DOCTYPE html>
       document.getElementById("bagModal").classList.remove("open");
     }
 
+    function formatReplyHtml(text) {
+      const safe = escHtml(text || "");
+      return safe
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br/>");
+    }
+
     function addMsg(text, role) {
       const div = document.createElement("div");
       div.className = "msg " + role;
-      div.textContent = text;
+      if (role === "bot") {
+        div.innerHTML = formatReplyHtml(text);
+      } else {
+        div.textContent = text;
+      }
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -876,10 +922,11 @@ async def chat_endpoint(req: ChatRequest):
             else:
                 reply = "No exact match was found. Share your trip length, cabin vs. check-in preference, or budget and I can suggest the closest options."
 
+        filtered_products = _filter_products_to_reply(reply, products)
         summary = _cart_summary(req.session_id)
         return {
             "reply": reply,
-            "products": products,
+            "products": filtered_products,
             "cart": summary["items"],
             "promo_note": summary["promo_note"],
         }
