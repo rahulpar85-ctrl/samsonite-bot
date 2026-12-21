@@ -1,7 +1,5 @@
 fastapi
 uvicorn
-pydantic
 google-genai
-playwright
-beautifulsoup4
+pydantic
 rapidfuzz
