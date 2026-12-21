@@ -2,10 +2,12 @@ import json
 import os
 import re
 import traceback
+import urllib.request
 from typing import Optional
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -21,10 +23,13 @@ client = genai.Client(api_key=API_KEY)
 CATALOG_FILE = "catalog.json"
 CATALOG: list[dict] = []
 if os.path.exists(CATALOG_FILE):
-    with open(CATALOG_FILE, "r", encoding="utf-8") as f:
-        loaded_catalog = json.load(f)
-        if isinstance(loaded_catalog, list):
-            CATALOG = loaded_catalog
+    try:
+        with open(CATALOG_FILE, "r", encoding="utf-8") as f:
+            loaded_catalog = json.load(f)
+            if isinstance(loaded_catalog, list):
+                CATALOG = [x for x in loaded_catalog if isinstance(x, dict)]
+    except Exception:
+        CATALOG = []
 
 SITE_INFO_FILE = "site_info.json"
 STORE_INFO: dict = {
@@ -35,14 +40,25 @@ STORE_INFO: dict = {
     "support": "service@samsonite.com | +91 9370954059",
 }
 if os.path.exists(SITE_INFO_FILE):
-    with open(SITE_INFO_FILE, "r", encoding="utf-8") as f:
-        loaded_info = json.load(f)
-        if isinstance(loaded_info, dict) and loaded_info:
-            STORE_INFO = loaded_info
+    try:
+        with open(SITE_INFO_FILE, "r", encoding="utf-8") as f:
+            loaded_info = json.load(f)
+            if isinstance(loaded_info, dict) and loaded_info:
+                STORE_INFO = loaded_info
+    except Exception:
+        pass
 
 CARTS: dict[str, list[dict]] = {}
 SESSIONS: dict[str, object] = {}
 LAST_RESULTS: dict[str, list[dict]] = {}
+
+ALLOWED_IMG_HOSTS = (
+    "samsonite.in",
+    "www.samsonite.in",
+    "scene7.com",
+    "amazonaws.com",
+    "cloudfront.net",
+)
 
 OFFTOPIC_RE = re.compile(
     r"\b(capital of|prime minister|president|weather|stock|crypto|movie|recipe|code|python|sql|math|history|cricket|football)\b",
@@ -52,6 +68,28 @@ DOMAIN_RE = re.compile(
     r"\b(samsonite|westmere|luggage|hard\s*luggage|hardside|softside|spinner|backpack|bag|duffle|accessories|personalise|sku|mrp|warranty|size|55\s*cm|68\s*cm|79\s*cm|cart|return|shipping|store|policy)\b",
     re.I,
 )
+
+# 1x1 transparent PNG fallback so broken external images never trigger console errors
+TRANSPARENT_PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc`\x00"
+    b"\x00\x00\x02\x00\x01\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+
+def _clean_color(val: Optional[str]) -> str:
+    s = (val or "").strip()
+    if len(s) <= 1 or s.upper() in {"S", "M", "L", "XL", "XS", "NA", "N/A"}:
+        return ""
+    return s
+
+
+def _clean_price(val) -> int:
+    try:
+        n = int(float(str(val or 0).replace(",", "").strip()))
+        return n if n > 0 else 0
+    except Exception:
+        return 0
 
 
 def _norm_cat(cat: Optional[str]) -> Optional[str]:
@@ -89,17 +127,21 @@ def search_products(
         item_cat = str(p.get("category", "")).lower()
         if cat and cat not in item_cat:
             continue
-        price = int(p.get("price_inr") or 0)
+        price = _clean_price(p.get("price_inr"))
         if max_price_inr is not None and price > 0 and price > max_price_inr:
             continue
 
-        sizes_blob = " ".join(p.get("sizes_available") or []).lower()
+        clean_col = _clean_color(p.get("color"))
+        sizes_raw = p.get("sizes_available")
+        sizes = [str(s) for s in sizes_raw if s] if isinstance(sizes_raw, list) else []
+        sizes_blob = " ".join(sizes).lower()
+
         hay = " ".join([
             str(p.get("brand_line", "")),
             str(p.get("name", "")),
             str(p.get("sku", "")),
             str(p.get("sku_official", "")),
-            str(p.get("color", "")),
+            clean_col,
             str(p.get("material", "")),
             str(p.get("shell_type", "")),
             str(p.get("size_cm", "")),
@@ -114,7 +156,7 @@ def search_products(
         if "hard" in q and any(k in hay for k in ("hard", "polycarbonate", "curv", "roxkin", "spinner")):
             score += 20.0
         if col:
-            score += 25.0 if col in str(p.get("color", "")).lower() else -10.0
+            score += 25.0 if col in clean_col.lower() else -10.0
         if sz:
             score += 25.0 if sz in sizes_blob or sz in hay else -10.0
         scored.append((score, p))
@@ -127,22 +169,22 @@ def search_products(
         "total_found": len(scored),
         "products": [
             {
-                "sku": x.get("sku"),
-                "sku_official": x.get("sku_official"),
-                "brand_line": x.get("brand_line"),
-                "name": x.get("name"),
-                "color": x.get("color"),
-                "sizes_available": x.get("sizes_available"),
-                "size_cm": x.get("size_cm"),
-                "volume": x.get("volume"),
-                "weight": x.get("weight"),
-                "warranty": x.get("warranty"),
-                "price_inr": x.get("price_inr"),
-                "mrp_inr": x.get("mrp_inr"),
-                "personalisation_available": x.get("personalisation_available"),
-                "in_stock": x.get("in_stock", True),
-                "url": x.get("url", ""),
-                "image": x.get("image", ""),
+                "sku": x.get("sku") or "",
+                "sku_official": x.get("sku_official") or "",
+                "brand_line": x.get("brand_line") or "Samsonite",
+                "name": x.get("name") or "",
+                "color": _clean_color(x.get("color")),
+                "sizes_available": x.get("sizes_available") if isinstance(x.get("sizes_available"), list) else [],
+                "size_cm": x.get("size_cm") or "",
+                "volume": x.get("volume") or "",
+                "weight": x.get("weight") or "",
+                "warranty": x.get("warranty") or "",
+                "price_inr": _clean_price(x.get("price_inr")),
+                "mrp_inr": _clean_price(x.get("mrp_inr")),
+                "personalisation_available": bool(x.get("personalisation_available", False)),
+                "in_stock": bool(x.get("in_stock", True)),
+                "url": x.get("url") or "",
+                "image": x.get("image") or "",
             }
             for x in shown
         ],
@@ -151,34 +193,38 @@ def search_products(
 
 def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) -> dict:
     """Add a Samsonite India product (and optional size) to the session bag."""
+    qty = max(1, int(quantity or 1))
+    sku_q = (sku or "").strip().lower()
     prod = next(
         (
             p
             for p in CATALOG
-            if str(p.get("sku", "")).lower() == sku.lower()
-            or str(p.get("sku_official", "")).lower() == sku.lower()
+            if str(p.get("sku", "")).lower() == sku_q
+            or str(p.get("sku_official", "")).lower() == sku_q
         ),
         None,
     )
     if not prod:
         return {"status": "error", "message": f"Product {sku} not found in catalog."}
+
     cart = CARTS.setdefault(session_id, [])
-    key = f"{prod['sku']}::{size}"
+    prod_sku = str(prod.get("sku") or prod.get("sku_official") or "")
+    key = f"{prod_sku}::{size}"
     existing = next((c for c in cart if c["key"] == key), None)
     if existing:
-        existing["qty"] += quantity
+        existing["qty"] += qty
     else:
         cart.append({
             "key": key,
-            "sku": prod["sku"],
-            "name": prod["name"],
+            "sku": prod_sku,
+            "name": prod.get("name") or prod_sku,
             "size": size,
-            "price_inr": int(prod.get("price_inr") or 0),
-            "qty": quantity,
+            "price_inr": _clean_price(prod.get("price_inr")),
+            "qty": qty,
         })
     return {
         "status": "added",
-        "item": prod["name"],
+        "item": prod.get("name") or prod_sku,
         "size": size,
         "bag_total_inr": sum(i["price_inr"] * i["qty"] for i in cart),
     }
@@ -220,7 +266,7 @@ HTML_PAGE = """<!DOCTYPE html>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; background: #f2f2f2; color: #111; }
-    .topbar { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .topbar { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; gap: 12px; flex-wrap: wrap; }
     .brand-logo { font-weight: 800; letter-spacing: 0.14em; font-size: 18px; }
     .nav-pills { display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; flex-wrap: wrap; }
     .nav-pills button { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0; cursor: pointer; font-weight: 600; color: #111; }
@@ -234,6 +280,7 @@ HTML_PAGE = """<!DOCTYPE html>
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .card { background: #fff; border: 1px solid #e5e5e5; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .card img { width: 100%; height: 170px; object-fit: contain; background: #fff; }
+    .img-placeholder { width: 100%; height: 170px; display: flex; align-items: center; justify-content: center; background: #f8f8f8; color: #777; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px dashed #e0e0e0; }
     .stock { font-size: 11px; color: #0f766e; font-weight: 600; }
     .line { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.06em; }
     .title { font-size: 14px; font-weight: 700; color: #111; text-decoration: none; }
@@ -252,14 +299,14 @@ HTML_PAGE = """<!DOCTYPE html>
   <div class="topbar">
     <div class="brand-logo">SAMSONITE</div>
     <div class="nav-pills">
-      <button onclick="quickAsk('Show new arrivals')">New Arrivals</button>
-      <button onclick="quickAsk('Show luggage spinners')">Luggage</button>
-      <button onclick="quickAsk('Show backpacks')">Backpacks</button>
-      <button onclick="quickAsk('Show bags and duffles')">Bags</button>
-      <button onclick="quickAsk('Show accessories')">Accessories</button>
-      <button onclick="quickAsk('Personalisation options and return policy')">Personalisation</button>
+      <button type="button" onclick="quickAsk('Show new arrivals')">New Arrivals</button>
+      <button type="button" onclick="quickAsk('Show luggage spinners')">Luggage</button>
+      <button type="button" onclick="quickAsk('Show backpacks')">Backpacks</button>
+      <button type="button" onclick="quickAsk('Show bags and duffles')">Bags</button>
+      <button type="button" onclick="quickAsk('Show accessories')">Accessories</button>
+      <button type="button" onclick="quickAsk('Personalisation options and return policy')">Personalisation</button>
     </div>
-    <button class="bag-btn" id="bagBtn">Bag (0)</button>
+    <button type="button" class="bag-btn" id="bagBtn">Bag (0)</button>
   </div>
 
   <div class="container">
@@ -277,6 +324,10 @@ HTML_PAGE = """<!DOCTYPE html>
     const chatBox = document.getElementById("chatBox");
     const selectedSizes = {};
 
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
     function addMsg(text, role) {
       const div = document.createElement("div");
       div.className = "msg " + role;
@@ -286,81 +337,99 @@ HTML_PAGE = """<!DOCTYPE html>
     }
 
     function renderCards(products) {
-      if (!products || !products.length) return;
+      if (!Array.isArray(products) || !products.length) return;
       const grid = document.createElement("div");
       grid.className = "grid";
-      products.forEach(p => {
-        const skuCode = p.sku_official || p.sku || "";
+
+      products.forEach((p, idx) => {
+        const rawSku = String(p.sku || p.sku_official || `item_${idx}`);
+        const skuCode = String(p.sku_official || p.sku || "");
         const sizes = Array.isArray(p.sizes_available) ? p.sizes_available : [];
+        const rawPrice = Number(p.price_inr || 0);
+        const priceLabel = rawPrice > 0 ? `₹${rawPrice.toLocaleString("en-IN")}` : "Check site for price";
+        const cleanCol = (p.color && String(p.color).trim().length > 1) ? String(p.color).trim() : "";
+        const imgUrl = (p.image && String(p.image).startsWith("http")) ? `/img?url=${encodeURIComponent(p.image)}` : "";
+        const safeUrl = (p.url && String(p.url).startsWith("http")) ? escHtml(p.url) : "#";
+
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
           <div class="stock">${p.in_stock !== false ? "• In Stock" : "Out of Stock"}</div>
-          <a href="${p.url || "#"}" target="_blank"><img src="${p.image || ""}" alt="${p.name || ""}" onerror="this.style.display='none'"/></a>
-          <div class="line">${p.brand_line || "Samsonite"}</div>
-          <a class="title" href="${p.url || "#"}" target="_blank">${p.name || ""}</a>
-          <div class="price">₹${Number(p.price_inr || 0).toLocaleString("en-IN")}</div>
-          <div class="sizes" id="sz_${p.sku || ""}"></div>
+          ${imgUrl
+            ? `<a href="${safeUrl}" target="_blank" rel="noopener"><img src="${imgUrl}" alt="${escHtml(p.name)}" onerror="this.outerHTML='<div class=\\'img-placeholder\\'>Image unavailable</div>'"/></a>`
+            : `<div class="img-placeholder">Image unavailable</div>`}
+          <div class="line">${escHtml(p.brand_line || "Samsonite")}</div>
+          <a class="title" href="${safeUrl}" target="_blank" rel="noopener">${escHtml(p.name)}</a>
+          <div class="price">${priceLabel}</div>
+          <div class="sizes"></div>
           <div class="specs">
-            ${skuCode ? `<strong>SKU:</strong> ${skuCode}<br/>` : ""}
-            ${p.color ? `<strong>Colour:</strong> ${p.color}<br/>` : ""}
-            ${p.size_cm ? `<strong>Dimension:</strong> ${p.size_cm}<br/>` : ""}
-            ${p.volume ? `<strong>Volume:</strong> ${p.volume}<br/>` : ""}
-            ${p.weight ? `<strong>Weight:</strong> ${p.weight}<br/>` : ""}
-            ${p.warranty ? `<strong>Warranty:</strong> ${p.warranty}` : ""}
+            ${skuCode ? `<strong>SKU:</strong> ${escHtml(skuCode)}<br/>` : ""}
+            ${cleanCol ? `<strong>Colour:</strong> ${escHtml(cleanCol)}<br/>` : ""}
+            ${p.size_cm ? `<strong>Dimension:</strong> ${escHtml(p.size_cm)}<br/>` : ""}
+            ${p.volume ? `<strong>Volume:</strong> ${escHtml(p.volume)}<br/>` : ""}
+            ${p.weight ? `<strong>Weight:</strong> ${escHtml(p.weight)}<br/>` : ""}
+            ${p.warranty ? `<strong>Warranty:</strong> ${escHtml(p.warranty)}` : ""}
           </div>
-          <button class="add-btn" onclick="addBag('${p.sku || ""}','${String(p.name || "").replace(/'/g,"\\'")}')">Add to Cart</button>
+          <button type="button" class="add-btn">Add to Cart</button>
         `;
-        grid.appendChild(card);
 
-        const szBox = card.querySelector(`#sz_${CSS.escape(p.sku || "")}`);
+        const szBox = card.querySelector(".sizes");
         sizes.forEach((s, i) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "size-chip" + (i === 0 ? " active" : "");
-          b.textContent = s;
-          if (i === 0) selectedSizes[p.sku] = s;
+          b.textContent = String(s);
+          if (i === 0) selectedSizes[rawSku] = String(s);
           b.onclick = () => {
             szBox.querySelectorAll(".size-chip").forEach(x => x.classList.remove("active"));
             b.classList.add("active");
-            selectedSizes[p.sku] = s;
+            selectedSizes[rawSku] = String(s);
           };
           szBox.appendChild(b);
         });
+
+        card.querySelector(".add-btn").onclick = () => {
+          const sz = selectedSizes[rawSku] || "";
+          send(`Add ${p.name || rawSku} (${rawSku})${sz ? " size " + sz : ""} to cart`);
+        };
+
+        grid.appendChild(card);
       });
+
       chatBox.appendChild(grid);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     async function send(text) {
       addMsg(text, "user");
-      const res = await fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sid, message: text })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        addMsg("Error: " + (data.detail || res.statusText || "Request failed"), "bot");
-        return;
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sid, message: text })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          addMsg("Error: " + (data.detail || res.statusText || "Request failed"), "bot");
+          return;
+        }
+        addMsg(data.reply || "No response received.", "bot");
+        renderCards(data.products || []);
+        const totalQty = (data.cart || []).reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
+        document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
+      } catch (err) {
+        addMsg("Network error: " + err.message, "bot");
       }
-      addMsg(data.reply || "No response received.", "bot");
-      renderCards(data.products || []);
-      const totalQty = (data.cart || []).reduce((acc, item) => acc + (item.qty || 1), 0);
-      document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
     }
 
     function quickAsk(q) { send(q); }
-    function addBag(sku, name) {
-      const sz = selectedSizes[sku] || "";
-      send(`Add ${name} (${sku})${sz ? " size " + sz : ""} to cart`);
-    }
 
     document.getElementById("form").addEventListener("submit", e => {
       e.preventDefault();
       const inp = document.getElementById("input");
-      if (inp.value.trim()) {
-        send(inp.value.trim());
+      const val = inp.value.trim();
+      if (val) {
+        send(val);
         inp.value = "";
       }
     });
@@ -387,6 +456,30 @@ async def health():
         "catalog_items": len(CATALOG),
         "store_info_keys": list(STORE_INFO.keys()) if isinstance(STORE_INFO, dict) else [],
     }
+
+
+@app.get("/img")
+async def proxy_image(url: str):
+    parsed = urlparse(url or "")
+    if parsed.scheme not in ("http", "https") or not any(
+        parsed.netloc.lower().endswith(h) for h in ALLOWED_IMG_HOSTS
+    ):
+        return Response(content=TRANSPARENT_PNG, media_type="image/png")
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36",
+                "Referer": "https://www.samsonite.in/",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content_type = resp.headers.get("Content-Type", "image/jpeg")
+            if "image" not in content_type.lower():
+                return Response(content=TRANSPARENT_PNG, media_type="image/png")
+            return Response(content=resp.read(), media_type=content_type)
+    except Exception:
+        return Response(content=TRANSPARENT_PNG, media_type="image/png")
 
 
 @app.post("/chat")
