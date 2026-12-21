@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import time
@@ -20,6 +21,7 @@ API_KEY = os.environ.get("GEMINI_API_KEY")
 if not API_KEY:
     raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
 MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 client = genai.Client(api_key=API_KEY)
 
 
@@ -37,20 +39,38 @@ def _load_catalog() -> list[dict]:
     return []
 
 
+def _load_vectors() -> dict[str, list[float]]:
+    """Optional precomputed embeddings (e.g., catalog_hf_embeddings.json) for lightweight cosine scoring."""
+    for path in (os.environ.get("EMBEDDINGS_FILE", "catalog_hf_embeddings.json"),):
+        if path and os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return {str(k): [float(v) for v in vals] for k, vals in data.items() if isinstance(vals, list)}
+            except Exception:
+                continue
+    return {}
+
+
 CATALOG: list[dict] = _load_catalog()
+VECTOR_INDEX: dict[str, list[float]] = _load_vectors()
 
 SITE_INFO_FILE = os.environ.get("SITE_INFO_FILE", "site_info.json")
 STORE_INFO: dict = {
     "official_website": "https://www.samsonite.in/",
     "fake_website_alert": "www.samsonite.in is the only official Samsonite website in India.",
-    "shipping": "Free shipping on all orders (*T&C apply); standard delivery within 5 working days.",
+    "shipping": "Free shipping on eligible orders (*T&C apply); standard delivery within 5 working days.",
     "returns_and_exchanges": "7-day domestic return policy for unused items in original packaging with invoice. No direct online exchanges.",
     "refunds": "Online-paid refunds typically take 10-15 working days after warehouse receipt.",
     "warranty": "Official Samsonite warranty applies by collection.",
+    "promo_terms": {"cart_threshold_inr": 15000, "summary": "Excludes already-discounted items; cannot be clubbed with other vouchers."},
     "support": {
         "phone": "+91 9370954059",
+        "hours": "Mon-Sun, 10:00 AM - 9:00 PM IST",
         "email_general": "service@samsonite.com",
         "email_orders": "ecomservice.in@samsonite.com",
+        "email_corporate": "CorporateSales.India@samsonite.com",
     },
 }
 if os.path.exists(SITE_INFO_FILE):
@@ -65,6 +85,7 @@ if os.path.exists(SITE_INFO_FILE):
 CARTS: dict[str, list[dict]] = {}
 SESSIONS: dict[str, object] = {}
 LAST_RESULTS: dict[str, list[dict]] = {}
+SESSION_STATE: dict[str, dict] = {}
 
 ALLOWED_IMG_HOSTS = (
     "samsonite.in",
@@ -74,21 +95,30 @@ ALLOWED_IMG_HOSTS = (
     "cloudfront.net",
 )
 
-OFFTOPIC_RE = re.compile(
-    r"\b(capital of|prime minister|president|weather|stock|crypto|movie|recipe|code|python|sql|math|history|cricket|football)\b",
-    re.I,
-)
-DOMAIN_RE = re.compile(
-    r"\b(samsonite|westmere|luggage|hard\s*luggage|hardside|softside|spinner|backpack|bag|duffle|accessories|personalise|personalisation|sku|mrp|warranty|wecare|size|55\s*cm|68\s*cm|79\s*cm|cart|return|refund|exchange|shipping|delivery|store|policy|fake|fraud|promo|offer|discount|order|track)\b",
+# Narrow pre-filter only for obvious prompt-injection / non-shopping trivia
+HARD_OFFTOPIC_RE = re.compile(
+    r"^\s*(write\s+(a\s+)?(python|sql|js|html)\s+(code|script)|solve\s+this\s+equation|who\s+is\s+the\s+prime\s+minister|capital\s+of\s+\w+)\b",
     re.I,
 )
 
-# 1x1 transparent PNG fallback so broken external images never trigger console errors
 TRANSPARENT_PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
     b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc`\x00"
     b"\x00\x00\x02\x00\x01\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82"
 )
+
+
+def _state(session_id: str) -> dict:
+    return SESSION_STATE.setdefault(
+        session_id,
+        {
+            "last_skus": [],
+            "preferred_color": "",
+            "preferred_size": "",
+            "max_price_inr": None,
+            "last_policy_topic": "",
+        },
+    )
 
 
 def _clean_color(val: Optional[str]) -> str:
@@ -110,15 +140,72 @@ def _norm_cat(cat: Optional[str]) -> Optional[str]:
     if not cat:
         return None
     c = cat.strip().lower()
-    if "back" in c or "laptop" in c:
+    if any(k in c for k in ("back", "laptop", "office bag", "work")):
         return "backpack"
-    if "duff" in c or "bag" in c:
+    if any(k in c for k in ("duff", "bag", "tote", "crossbody")):
         return "duffle"
-    if "acc" in c or "tag" in c or "sleeve" in c:
+    if any(k in c for k in ("acc", "tag", "sleeve", "pouch", "organizer")):
         return "accessories"
-    if "lug" in c or "spinner" in c or "trunk" in c:
+    if any(k in c for k in ("lug", "spinner", "trunk", "cabin", "check-in", "checkin", "suitcase")):
         return "luggage"
     return c
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    return (dot / (na * nb)) if na and nb else 0.0
+
+
+def _query_embedding(text: str) -> list[float]:
+    if not VECTOR_INDEX or not text.strip():
+        return []
+    try:
+        res = client.models.embed_content(model=EMBED_MODEL, contents=text)
+        emb = res.embeddings[0].values if res and res.embeddings else []
+        return [float(x) for x in emb]
+    except Exception:
+        return []
+
+
+def _serialize_product(x: dict) -> dict:
+    return {
+        "sku": x.get("sku") or "",
+        "sku_official": x.get("sku_official") or "",
+        "brand_line": x.get("brand_line") or "Samsonite",
+        "name": x.get("name") or "",
+        "color": _clean_color(x.get("color")),
+        "material": x.get("material") or "",
+        "shell_type": x.get("shell_type") or "",
+        "sizes_available": x.get("sizes_available") if isinstance(x.get("sizes_available"), list) else [],
+        "size_cm": x.get("size_cm") or "",
+        "volume": x.get("volume") or "",
+        "weight": x.get("weight") or "",
+        "warranty": x.get("warranty") or "",
+        "price_inr": _clean_price(x.get("price_inr")),
+        "mrp_inr": _clean_price(x.get("mrp_inr")),
+        "discount_pct": x.get("discount_pct") or 0,
+        "personalisation_available": bool(x.get("personalisation_available", False)),
+        "in_stock": bool(x.get("in_stock", True)),
+        "url": x.get("url") or "",
+        "image": x.get("image") or "",
+    }
+
+
+def _find_product(sku_or_name: str) -> Optional[dict]:
+    key = (sku_or_name or "").strip().lower()
+    if not key:
+        return None
+    for p in CATALOG:
+        if key in {str(p.get("sku", "")).lower(), str(p.get("sku_official", "")).lower()}:
+            return p
+    for p in CATALOG:
+        if key in str(p.get("name", "")).lower():
+            return p
+    return None
 
 
 def search_products(
@@ -127,23 +214,47 @@ def search_products(
     category: Optional[str] = None,
     color: Optional[str] = None,
     size_query: Optional[str] = None,
+    shell_preference: Optional[str] = None,
+    trip_type: Optional[str] = None,
+    min_price_inr: Optional[int] = None,
     max_price_inr: Optional[int] = None,
+    sort_by: str = "relevance",
+    in_stock_only: bool = False,
     limit: int = 8,
 ) -> dict:
-    """Search Samsonite India catalog by query, category, colour, size (e.g. 55 cm, 68 cm, 79 cm), or budget."""
+    """Hybrid search across Samsonite India catalog with intent slots, budget, shell/trip hints, and session memory."""
+    st = _state(session_id)
     q = (query or "").strip().lower()
     cat = _norm_cat(category)
-    col = (color or "").strip().lower()
+    col = (color or st.get("preferred_color") or "").strip().lower() if color is not None or q else ""
+    if color:
+        st["preferred_color"] = color.strip()
     sz = (size_query or "").strip().lower()
+    if size_query:
+        st["preferred_size"] = size_query.strip()
+    effective_max = max_price_inr if max_price_inr is not None else st.get("max_price_inr")
+    if max_price_inr is not None:
+        st["max_price_inr"] = max_price_inr
+
+    shell = (shell_preference or "").strip().lower()
+    trip = (trip_type or "").strip().lower()
+    q_vec = _query_embedding(f"{q} {cat or ''} {shell} {trip} {sz}".strip())
+
+    # Map trip_type to practical cabin/check-in hints
+    trip_hints = {
+        "cabin": ("55", "20", "cabin", "carry-on", "backpack"),
+        "check-in": ("67", "68", "69", "75", "76", "79", "medium", "large", "exp"),
+        "work": ("laptop", "backpack", "briefcase", "openroad", "sefton", "esquire"),
+        "gift": ("harry potter", "batman", "personalise", "spinner", "set"),
+    }
 
     scored = []
+    near_misses = []
     for p in CATALOG:
+        if in_stock_only and not bool(p.get("in_stock", True)):
+            continue
         item_cat = str(p.get("category", "")).lower()
-        if cat and cat not in item_cat:
-            continue
         price = _clean_price(p.get("price_inr"))
-        if max_price_inr is not None and price > 0 and price > max_price_inr:
-            continue
 
         clean_col = _clean_color(p.get("color"))
         sizes_raw = p.get("sizes_available")
@@ -166,66 +277,119 @@ def search_products(
             sizes_blob,
         ]).lower()
 
-        score = float(fuzz.WRatio(q, hay)) if q else 50.0
-        if "hard" in q and any(k in hay for k in ("hard", "polycarbonate", "curv", "roxkin", "spinner")):
-            score += 20.0
-        if col:
-            score += 25.0 if col in clean_col.lower() else -10.0
-        if sz:
-            score += 25.0 if sz in sizes_blob or sz in hay else -10.0
-        scored.append((score, p))
+        if cat and cat not in item_cat:
+            continue
+        if min_price_inr is not None and price > 0 and price < min_price_inr:
+            near_misses.append(p)
+            continue
+        if effective_max is not None and price > 0 and price > effective_max:
+            near_misses.append(p)
+            continue
 
-    scored.sort(key=lambda x: x[0], reverse=True)
-    shown = [item for _, item in scored[: max(1, min(limit, 12))]]
+        score = float(fuzz.WRatio(q, hay)) if q else 55.0
+        if q_vec:
+            vec_key = str(p.get("sku") or p.get("url") or "")
+            if vec_key in VECTOR_INDEX:
+                score += _cosine(q_vec, VECTOR_INDEX[vec_key]) * 35.0
+
+        if shell in ("hard", "hardside") or "hard" in q:
+            if any(k in hay for k in ("hard", "polycarbonate", "curv", "roxkin", "hs ", "spinner")):
+                score += 18.0
+        if shell in ("soft", "softside") or "soft" in q:
+            if any(k in hay for k in ("soft", "nylon", "polyester", "fabric")):
+                score += 18.0
+        if "expand" in q or "exp" in q:
+            if "exp" in hay or "expand" in hay:
+                score += 15.0
+        if trip in trip_hints and any(h in hay for h in trip_hints[trip]):
+            score += 14.0
+        if col:
+            score += 22.0 if col in clean_col.lower() else -8.0
+        if sz:
+            score += 22.0 if (sz in sizes_blob or sz in hay) else -8.0
+
+        scored.append((score, price, int(p.get("discount_pct") or 0), p))
+
+    if sort_by == "price_asc":
+        scored.sort(key=lambda t: (t[1] if t[1] > 0 else 10**9, -t[0]))
+    elif sort_by == "price_desc":
+        scored.sort(key=lambda t: (-t[1], -t[0]))
+    elif sort_by == "discount_desc":
+        scored.sort(key=lambda t: (-t[2], -t[0]))
+    else:
+        scored.sort(key=lambda t: (-t[0], t[1] if t[1] > 0 else 10**9))
+
+    shown = [item for _, _, _, item in scored[: max(1, min(limit, 12))]]
+    if not shown and near_misses:
+        shown = near_misses[: min(limit, 4)]
+
     LAST_RESULTS[session_id] = shown
+    st["last_skus"] = [str(x.get("sku") or x.get("sku_official") or "") for x in shown if x]
 
     return {
         "total_found": len(scored),
-        "products": [
-            {
-                "sku": x.get("sku") or "",
-                "sku_official": x.get("sku_official") or "",
-                "brand_line": x.get("brand_line") or "Samsonite",
-                "name": x.get("name") or "",
-                "color": _clean_color(x.get("color")),
-                "material": x.get("material") or "",
-                "sizes_available": x.get("sizes_available") if isinstance(x.get("sizes_available"), list) else [],
-                "size_cm": x.get("size_cm") or "",
-                "volume": x.get("volume") or "",
-                "weight": x.get("weight") or "",
-                "warranty": x.get("warranty") or "",
-                "price_inr": _clean_price(x.get("price_inr")),
-                "mrp_inr": _clean_price(x.get("mrp_inr")),
-                "discount_pct": x.get("discount_pct") or 0,
-                "personalisation_available": bool(x.get("personalisation_available", False)),
-                "in_stock": bool(x.get("in_stock", True)),
-                "url": x.get("url") or "",
-                "image": x.get("image") or "",
-            }
-            for x in shown
-        ],
+        "used_nearest_alternatives": len(scored) == 0 and len(shown) > 0,
+        "applied_filters": {
+            "category": cat,
+            "color": col or None,
+            "size_query": sz or None,
+            "shell_preference": shell or None,
+            "trip_type": trip or None,
+            "min_price_inr": min_price_inr,
+            "max_price_inr": effective_max,
+            "sort_by": sort_by,
+        },
+        "products": [_serialize_product(x) for x in shown],
+    }
+
+
+def compare_products(session_id: str, skus_or_names: list[str]) -> dict:
+    """Compare up to 4 Samsonite India products (or the last shown items if empty)."""
+    st = _state(session_id)
+    targets = skus_or_names or st.get("last_skus", [])[:3]
+    found = []
+    for ref in targets[:4]:
+        p = _find_product(ref)
+        if p:
+            found.append(_serialize_product(p))
+    if not found and LAST_RESULTS.get(session_id):
+        found = [_serialize_product(p) for p in LAST_RESULTS[session_id][:3]]
+    return {"count": len(found), "comparison": found}
+
+
+def _cart_summary(session_id: str) -> dict:
+    cart = CARTS.setdefault(session_id, [])
+    subtotal = sum(_clean_price(i.get("price_inr")) * int(i.get("qty") or 1) for i in cart)
+    threshold = int((STORE_INFO.get("promo_terms") or {}).get("cart_threshold_inr") or 15000)
+    remaining_for_threshold = max(0, threshold - subtotal) if subtotal > 0 else threshold
+    return {
+        "items": cart,
+        "item_count": sum(int(i.get("qty") or 1) for i in cart),
+        "bag_total_inr": subtotal,
+        "promo_threshold_inr": threshold,
+        "amount_away_from_threshold_inr": remaining_for_threshold,
+        "promo_note": (
+            "Cart meets threshold check (verify exclusions on discounted items)."
+            if subtotal >= threshold
+            else f"Add ₹{remaining_for_threshold:,} more in non-discounted items to check Rs. {threshold:,} cart-offer eligibility."
+        ),
     }
 
 
 def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) -> dict:
     """Add a Samsonite India product (and optional size) to the session bag."""
+    st = _state(session_id)
     qty = max(1, int(quantity or 1))
-    sku_q = (sku or "").strip().lower()
-    prod = next(
-        (
-            p
-            for p in CATALOG
-            if str(p.get("sku", "")).lower() == sku_q
-            or str(p.get("sku_official", "")).lower() == sku_q
-        ),
-        None,
-    )
+    prod = _find_product(sku)
+    if not prod and st.get("last_skus"):
+        prod = _find_product(st["last_skus"][0])
     if not prod:
         return {"status": "error", "message": f"Product {sku} not found in catalog."}
 
+    eff_size = (size or st.get("preferred_size") or "").strip()
     cart = CARTS.setdefault(session_id, [])
     prod_sku = str(prod.get("sku") or prod.get("sku_official") or "")
-    key = f"{prod_sku}::{size}"
+    key = f"{prod_sku}::{eff_size}"
     existing = next((c for c in cart if c["key"] == key), None)
     if existing:
         existing["qty"] += qty
@@ -234,21 +398,50 @@ def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) ->
             "key": key,
             "sku": prod_sku,
             "name": prod.get("name") or prod_sku,
-            "size": size,
+            "size": eff_size,
             "price_inr": _clean_price(prod.get("price_inr")),
             "qty": qty,
         })
-    return {
-        "status": "added",
-        "item": prod.get("name") or prod_sku,
-        "size": size,
-        "bag_total_inr": sum(i["price_inr"] * i["qty"] for i in cart),
-    }
+    summary = _cart_summary(session_id)
+    return {"status": "added", "item": prod.get("name") or prod_sku, "size": eff_size, **summary}
 
 
-def get_store_info(topic: str = "all") -> dict:
+def update_cart_qty(session_id: str, sku: str, quantity: int, size: str = "") -> dict:
+    """Update quantity of an item in the session bag (0 removes it)."""
+    cart = CARTS.setdefault(session_id, [])
+    key_q = (sku or "").strip().lower()
+    kept = []
+    updated = False
+    for item in cart:
+        matches = str(item.get("sku", "")).lower() == key_q and (not size or str(item.get("size", "")).lower() == size.lower())
+        if matches:
+            updated = True
+            if int(quantity) > 0:
+                item["qty"] = int(quantity)
+                kept.append(item)
+        else:
+            kept.append(item)
+    CARTS[session_id] = kept
+    return {"status": "updated" if updated else "not_found", **_cart_summary(session_id)}
+
+
+def remove_from_cart(session_id: str, sku: str, size: str = "") -> dict:
+    """Remove an item from the session bag."""
+    return update_cart_qty(session_id, sku=sku, quantity=0, size=size)
+
+
+def clear_cart(session_id: str) -> dict:
+    """Empty the session bag."""
+    CARTS[session_id] = []
+    return {"status": "cleared", **_cart_summary(session_id)}
+
+
+def get_store_info(session_id: str = "default", topic: str = "all") -> dict:
     """Return official Samsonite India policies, fraud alerts, promos, warranty, shipping, and support details."""
+    st = _state(session_id)
     t = (topic or "all").strip().lower()
+    if t in ("same", "that", "previous", "followup") and st.get("last_policy_topic"):
+        t = st["last_policy_topic"]
     if t == "all":
         return STORE_INFO
     mapping = {
@@ -270,15 +463,50 @@ def get_store_info(topic: str = "all") -> dict:
     keys = mapping.get(t)
     if not keys:
         return STORE_INFO
+    st["last_policy_topic"] = t
     return {k: STORE_INFO[k] for k in keys if k in STORE_INFO}
 
 
+def route_support_request(issue_type: str) -> dict:
+    """Return the recommended official Samsonite India escalation channel and preparation checklist."""
+    kind = (issue_type or "general").strip().lower()
+    sup = STORE_INFO.get("support") or {}
+    if any(k in kind for k in ("order", "track", "delivery", "shipping", "return", "refund")):
+        return {
+            "channel_email": sup.get("email_orders", "ecomservice.in@samsonite.com"),
+            "phone": sup.get("phone", "+91 9370954059"),
+            "hours": sup.get("hours", "Mon-Sun, 10:00 AM - 9:00 PM IST"),
+            "checklist": ["Order ID", "SKU / product name", "Delivery PIN code", "Invoice copy"],
+        }
+    if any(k in kind for k in ("warranty", "repair", "damage", "transit", "wecare")):
+        return {
+            "channel_email": sup.get("email_general", "service@samsonite.com"),
+            "phone": sup.get("phone", "+91 9370954059"),
+            "hours": sup.get("hours", "Mon-Sun, 10:00 AM - 9:00 PM IST"),
+            "checklist": ["Purchase invoice / guarantee card", "SKU & batch code", "Clear photos of damage", "Nearest store/service centre"],
+        }
+    if any(k in kind for k in ("corporate", "bulk", "b2b")):
+        return {
+            "channel_email": sup.get("email_corporate", "CorporateSales.India@samsonite.com"),
+            "checklist": ["Estimated quantity", "Preferred collections/sizes", "Delivery city", "Target timeline"],
+        }
+    return {
+        "channel_email": sup.get("email_general", "service@samsonite.com"),
+        "phone": sup.get("phone", "+91 9370954059"),
+        "hours": sup.get("hours", "Mon-Sun, 10:00 AM - 9:00 PM IST"),
+        "checklist": ["Query summary", "SKU (if applicable)", "Official website: https://www.samsonite.in/"],
+    }
+
+
 SYSTEM_INSTRUCTION = (
-    "You are strictly the official Samsonite India storefront assistant for https://www.samsonite.in/. "
-    "Answer ONLY questions about Samsonite India products, collections, SKUs, colours, sizes (e.g. Small 55 cm, Medium 68 cm, Large 79 cm), "
-    "dimensions, volume, weight, warranty/WeCare, personalisation, pricing, promotions, bag/cart updates, fake-site alerts, and official store policies. "
-    "Refuse any question outside Samsonite India in one short sentence and redirect to Samsonite India. "
-    "Always call search_products for product questions and get_store_info for policy/support/fraud/promo questions."
+    "You are the official Samsonite India storefront assistant for https://www.samsonite.in/. "
+    "Understand natural, conversational, abbreviated, or follow-up customer phrasing (e.g., 'cabin bag for IndiGo under 15k', "
+    "'compare the first two', 'do you have that in black', 'change qty to 2', 'is this site real'). "
+    "Use search_products with appropriate slots (category, color, size_query, shell_preference, trip_type, min_price_inr, max_price_inr, sort_by) for shopping queries. "
+    "Use compare_products for comparisons; add_to_cart / update_cart_qty / remove_from_cart / clear_cart for bag changes; "
+    "get_store_info for policies/promos/fraud alerts; and route_support_request for order tracking, repairs, warranty claims, or B2B quotes. "
+    "When results are empty or very broad, ask 1-2 brief clarifying questions (trip length, cabin vs. check-in, budget) and mention the closest alternatives. "
+    "Politely refuse purely non-shopping requests (coding, homework, politics, trivia) in one short sentence and redirect to Samsonite India."
 )
 
 
@@ -288,8 +516,17 @@ def get_chat(session_id: str):
             model=MODEL_NAME,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
-                tools=[search_products, add_to_cart, get_store_info],
-                temperature=0.2,
+                tools=[
+                    search_products,
+                    compare_products,
+                    add_to_cart,
+                    update_cart_qty,
+                    remove_from_cart,
+                    clear_cart,
+                    get_store_info,
+                    route_support_request,
+                ],
+                temperature=0.25,
             ),
         )
     return SESSIONS[session_id]
@@ -333,9 +570,10 @@ HTML_PAGE = """<!DOCTYPE html>
     .composer button { background: #111; color: #fff; border: none; padding: 0 24px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 30; align-items: center; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; width: min(440px, 92vw); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
+    .modal { background: #fff; width: min(460px, 92vw); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
     .modal h3 { margin: 0; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
-    .cart-item { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #eee; padding: 8px 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; border-bottom: 1px solid #eee; padding: 8px 0; }
+    .mini-btn { border: 1px solid #111; background: #fff; padding: 3px 8px; font-size: 11px; cursor: pointer; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .modal-actions button { padding: 8px 14px; border: 1px solid #111; background: #fff; cursor: pointer; font-size: 12px; text-transform: uppercase; }
     .modal-actions button.primary { background: #111; color: #fff; }
@@ -346,21 +584,21 @@ HTML_PAGE = """<!DOCTYPE html>
     <div class="brand-logo">SAMSONITE</div>
     <div class="nav-pills">
       <button type="button" onclick="quickAsk('Show new arrivals')">New Arrivals</button>
-      <button type="button" onclick="quickAsk('Show luggage spinners')">Luggage</button>
-      <button type="button" onclick="quickAsk('Show backpacks')">Backpacks</button>
+      <button type="button" onclick="quickAsk('Cabin spinner luggage under 20000')">Luggage</button>
+      <button type="button" onclick="quickAsk('Show work backpacks')">Backpacks</button>
       <button type="button" onclick="quickAsk('Show bags and duffles')">Bags</button>
       <button type="button" onclick="quickAsk('Show accessories')">Accessories</button>
-      <button type="button" onclick="quickAsk('Personalisation options and return policy')">Policies</button>
+      <button type="button" onclick="quickAsk('Return policy, warranty, and official site alert')">Policies</button>
     </div>
     <button type="button" class="bag-btn" id="bagBtn" onclick="openBag()">Bag (0)</button>
   </div>
 
   <div class="container">
     <div class="chat-box" id="chatBox">
-      <div class="msg bot">Welcome to Samsonite India. Ask by collection, colour, size (55 cm, 68 cm, 79 cm), SKU, warranty, shipping/returns, or offers.</div>
+      <div class="msg bot">Welcome to Samsonite India. Ask naturally—e.g. "cabin bag for IndiGo under ₹18k", "compare the last two", "return & refund policy", or "warranty claim help".</div>
     </div>
     <form class="composer" id="form">
-      <input id="input" placeholder="Search Samsonite India (e.g. Cabin spinner 55 cm, return policy, warranty)..." required />
+      <input id="input" placeholder="Ask about collections, sizes (55/68/79 cm), comparisons, offers, or support..." required />
       <button type="submit">Send</button>
     </form>
   </div>
@@ -370,7 +608,9 @@ HTML_PAGE = """<!DOCTYPE html>
       <h3>Your Bag</h3>
       <div id="bagItems">Your bag is empty.</div>
       <div id="bagTotal" style="font-weight:700; font-size:14px;"></div>
+      <div id="bagPromo" style="font-size:12px; color:#444;"></div>
       <div class="modal-actions">
+        <button type="button" onclick="send('Clear my bag'); closeBag();">Clear</button>
         <button type="button" onclick="closeBag()">Close</button>
         <button type="button" class="primary" onclick="closeBag()">Continue Shopping</button>
       </div>
@@ -382,6 +622,7 @@ HTML_PAGE = """<!DOCTYPE html>
     const chatBox = document.getElementById("chatBox");
     const selectedSizes = {};
     let currentCart = [];
+    let promoNote = "";
 
     function escHtml(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -390,18 +631,24 @@ HTML_PAGE = """<!DOCTYPE html>
     function openBag() {
       const box = document.getElementById("bagItems");
       const tot = document.getElementById("bagTotal");
+      const promo = document.getElementById("bagPromo");
       if (!currentCart.length) {
         box.textContent = "Your bag is empty.";
         tot.textContent = "";
+        promo.textContent = "";
       } else {
         box.innerHTML = currentCart.map(i => `
           <div class="cart-item">
             <div><strong>${escHtml(i.name)}</strong>${i.size ? " (" + escHtml(i.size) + ")" : ""} × ${Number(i.qty) || 1}</div>
-            <div>₹${((Number(i.price_inr) || 0) * (Number(i.qty) || 1)).toLocaleString("en-IN")}</div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span>₹${((Number(i.price_inr) || 0) * (Number(i.qty) || 1)).toLocaleString("en-IN")}</span>
+              <button type="button" class="mini-btn" onclick="send('Remove ${escHtml(i.sku)} from cart'); closeBag();">Remove</button>
+            </div>
           </div>
         `).join("");
         const sum = currentCart.reduce((acc, i) => acc + (Number(i.price_inr) || 0) * (Number(i.qty) || 1), 0);
         tot.textContent = `Subtotal: ₹${sum.toLocaleString("en-IN")}`;
+        promo.textContent = promoNote;
       }
       document.getElementById("bagModal").classList.add("open");
     }
@@ -442,11 +689,12 @@ HTML_PAGE = """<!DOCTYPE html>
             : `<div class="img-placeholder">Image unavailable</div>`}
           <div class="line">${escHtml(p.brand_line || "Samsonite")}</div>
           <a class="title" href="${safeUrl}" target="_blank" rel="noopener">${escHtml(p.name)}</a>
-          <div class="price">${priceLabel}</div>
+          <div class="price">${priceLabel}${p.discount_pct ? ` <span style="font-size:12px; color:#0f766e;">(${escHtml(p.discount_pct)}% off)</span>` : ""}</div>
           <div class="sizes"></div>
           <div class="specs">
             ${skuCode ? `<strong>SKU:</strong> ${escHtml(skuCode)}<br/>` : ""}
             ${cleanCol ? `<strong>Colour:</strong> ${escHtml(cleanCol)}<br/>` : ""}
+            ${p.material ? `<strong>Material:</strong> ${escHtml(p.material)}<br/>` : ""}
             ${p.size_cm ? `<strong>Dimension:</strong> ${escHtml(p.size_cm)}<br/>` : ""}
             ${p.volume ? `<strong>Volume:</strong> ${escHtml(p.volume)}<br/>` : ""}
             ${p.weight ? `<strong>Weight:</strong> ${escHtml(p.weight)}<br/>` : ""}
@@ -498,6 +746,7 @@ HTML_PAGE = """<!DOCTYPE html>
         addMsg(data.reply || "No response received.", "bot");
         renderCards(data.products || []);
         currentCart = data.cart || [];
+        promoNote = data.promo_note || "";
         const totalQty = currentCart.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
         document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
       } catch (err) {
@@ -538,6 +787,7 @@ async def health():
         "status": "ok",
         "model": MODEL_NAME,
         "catalog_items": len(CATALOG),
+        "vector_items": len(VECTOR_INDEX),
         "store_info_keys": list(STORE_INFO.keys()) if isinstance(STORE_INFO, dict) else [],
     }
 
@@ -570,11 +820,13 @@ async def proxy_image(url: str):
 async def chat_endpoint(req: ChatRequest):
     try:
         msg = (req.message or "").strip()
-        if OFFTOPIC_RE.search(msg) and not DOMAIN_RE.search(msg):
+        if HARD_OFFTOPIC_RE.search(msg):
+            summary = _cart_summary(req.session_id)
             return {
-                "reply": "I can only assist with Samsonite India products, specifications, sizes, cart items, and official store policies.",
+                "reply": "I can only assist with Samsonite India luggage, bags, comparisons, cart updates, and official store policies.",
                 "products": [],
-                "cart": CARTS.get(req.session_id, []),
+                "cart": summary["items"],
+                "promo_note": summary["promo_note"],
             }
 
         LAST_RESULTS[req.session_id] = []
@@ -598,12 +850,14 @@ async def chat_endpoint(req: ChatRequest):
             if CATALOG:
                 search_products(req.session_id, query=msg, limit=6)
                 products = LAST_RESULTS.get(req.session_id, [])
+                summary = _cart_summary(req.session_id)
                 if products:
                     names = ", ".join(p.get("name", "Item") for p in products[:4])
                     return {
                         "reply": f"Our AI assistant is temporarily busy, but here are matching Samsonite India products: {names}.",
                         "products": products,
-                        "cart": CARTS.get(req.session_id, []),
+                        "cart": summary["items"],
+                        "promo_note": summary["promo_note"],
                     }
             raise last_err
 
@@ -620,12 +874,14 @@ async def chat_endpoint(req: ChatRequest):
                 names = ", ".join(p.get("name", "Item") for p in products[:4])
                 reply = f"Here are matching Samsonite India options: {names}."
             else:
-                reply = "No matching Samsonite India products were found. Try searching by collection, colour, size (55 cm, 68 cm, 79 cm), or SKU."
+                reply = "No exact match was found. Share your trip length, cabin vs. check-in preference, or budget and I can suggest the closest options."
 
+        summary = _cart_summary(req.session_id)
         return {
             "reply": reply,
             "products": products,
-            "cart": CARTS.get(req.session_id, []),
+            "cart": summary["items"],
+            "promo_note": summary["promo_note"],
         }
     except Exception as e:
         traceback.print_exc()
