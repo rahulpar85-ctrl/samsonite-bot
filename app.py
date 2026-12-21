@@ -19,26 +19,39 @@ app = FastAPI(title="Samsonite India Interactive Assistant")
 API_KEY = os.environ.get("GEMINI_API_KEY")
 if not API_KEY:
     raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 client = genai.Client(api_key=API_KEY)
 
-CATALOG_FILE = "catalog.json"
-CATALOG: list[dict] = []
-if os.path.exists(CATALOG_FILE):
-    try:
-        with open(CATALOG_FILE, "r", encoding="utf-8") as f:
-            loaded_catalog = json.load(f)
-            if isinstance(loaded_catalog, list):
-                CATALOG = [x for x in loaded_catalog if isinstance(x, dict)]
-    except Exception:
-        CATALOG = []
 
-SITE_INFO_FILE = "site_info.json"
+def _load_catalog() -> list[dict]:
+    """Load product catalog list from products_catalog.json (preferred) or catalog.json."""
+    for path in (os.environ.get("CATALOG_FILE", "products_catalog.json"), "catalog.json"):
+        if path and os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, list):
+                    return [x for x in data if isinstance(x, dict)]
+            except Exception:
+                continue
+    return []
+
+
+CATALOG: list[dict] = _load_catalog()
+
+SITE_INFO_FILE = os.environ.get("SITE_INFO_FILE", "site_info.json")
 STORE_INFO: dict = {
     "official_website": "https://www.samsonite.in/",
-    "shipping": "Free shipping on all orders (*T&C apply); delivery within 5 days on confirmation.",
-    "returns": "7-day return policy for unused domestic orders in original packaging with invoice.",
-    "warranty": "Official Samsonite warranty applies by collection (including Lifetime Global Warranty on eligible lines).",
-    "support": "service@samsonite.com | +91 9370954059",
+    "fake_website_alert": "www.samsonite.in is the only official Samsonite website in India.",
+    "shipping": "Free shipping on all orders (*T&C apply); standard delivery within 5 working days.",
+    "returns_and_exchanges": "7-day domestic return policy for unused items in original packaging with invoice. No direct online exchanges.",
+    "refunds": "Online-paid refunds typically take 10-15 working days after warehouse receipt.",
+    "warranty": "Official Samsonite warranty applies by collection.",
+    "support": {
+        "phone": "+91 9370954059",
+        "email_general": "service@samsonite.com",
+        "email_orders": "ecomservice.in@samsonite.com",
+    },
 }
 if os.path.exists(SITE_INFO_FILE):
     try:
@@ -66,7 +79,7 @@ OFFTOPIC_RE = re.compile(
     re.I,
 )
 DOMAIN_RE = re.compile(
-    r"\b(samsonite|westmere|luggage|hard\s*luggage|hardside|softside|spinner|backpack|bag|duffle|accessories|personalise|sku|mrp|warranty|size|55\s*cm|68\s*cm|79\s*cm|cart|return|shipping|store|policy)\b",
+    r"\b(samsonite|westmere|luggage|hard\s*luggage|hardside|softside|spinner|backpack|bag|duffle|accessories|personalise|personalisation|sku|mrp|warranty|wecare|size|55\s*cm|68\s*cm|79\s*cm|cart|return|refund|exchange|shipping|delivery|store|policy|fake|fraud|promo|offer|discount|order|track)\b",
     re.I,
 )
 
@@ -175,6 +188,7 @@ def search_products(
                 "brand_line": x.get("brand_line") or "Samsonite",
                 "name": x.get("name") or "",
                 "color": _clean_color(x.get("color")),
+                "material": x.get("material") or "",
                 "sizes_available": x.get("sizes_available") if isinstance(x.get("sizes_available"), list) else [],
                 "size_cm": x.get("size_cm") or "",
                 "volume": x.get("volume") or "",
@@ -182,6 +196,7 @@ def search_products(
                 "warranty": x.get("warranty") or "",
                 "price_inr": _clean_price(x.get("price_inr")),
                 "mrp_inr": _clean_price(x.get("mrp_inr")),
+                "discount_pct": x.get("discount_pct") or 0,
                 "personalisation_available": bool(x.get("personalisation_available", False)),
                 "in_stock": bool(x.get("in_stock", True)),
                 "url": x.get("url") or "",
@@ -231,24 +246,46 @@ def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) ->
     }
 
 
-def get_store_info() -> dict:
-    """Return official Samsonite India policies, warranty, shipping, and support details."""
-    return STORE_INFO
+def get_store_info(topic: str = "all") -> dict:
+    """Return official Samsonite India policies, fraud alerts, promos, warranty, shipping, and support details."""
+    t = (topic or "all").strip().lower()
+    if t == "all":
+        return STORE_INFO
+    mapping = {
+        "shipping": ("shipping",),
+        "delivery": ("shipping",),
+        "return": ("returns_and_exchanges", "refunds"),
+        "returns": ("returns_and_exchanges", "refunds"),
+        "refund": ("refunds", "returns_and_exchanges"),
+        "exchange": ("returns_and_exchanges",),
+        "warranty": ("warranty",),
+        "fraud": ("fake_website_alert", "official_website"),
+        "fake": ("fake_website_alert", "official_website"),
+        "promo": ("promo_terms",),
+        "offer": ("promo_terms",),
+        "support": ("support", "official_website"),
+        "contact": ("support", "official_website"),
+        "personalisation": ("personalisation",),
+    }
+    keys = mapping.get(t)
+    if not keys:
+        return STORE_INFO
+    return {k: STORE_INFO[k] for k in keys if k in STORE_INFO}
 
 
 SYSTEM_INSTRUCTION = (
     "You are strictly the official Samsonite India storefront assistant for https://www.samsonite.in/. "
     "Answer ONLY questions about Samsonite India products, collections, SKUs, colours, sizes (e.g. Small 55 cm, Medium 68 cm, Large 79 cm), "
-    "dimensions, volume, weight, warranty, personalisation, pricing, bag/cart updates, and official store policies. "
+    "dimensions, volume, weight, warranty/WeCare, personalisation, pricing, promotions, bag/cart updates, fake-site alerts, and official store policies. "
     "Refuse any question outside Samsonite India in one short sentence and redirect to Samsonite India. "
-    "Always call search_products for product questions and get_store_info for policies."
+    "Always call search_products for product questions and get_store_info for policy/support/fraud/promo questions."
 )
 
 
 def get_chat(session_id: str):
     if session_id not in SESSIONS:
         SESSIONS[session_id] = client.chats.create(
-            model="gemini-3.5-flash-lite",
+            model=MODEL_NAME,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 tools=[search_products, add_to_cart, get_store_info],
@@ -294,6 +331,14 @@ HTML_PAGE = """<!DOCTYPE html>
     .composer { display: flex; gap: 10px; background: #fff; border: 1px solid #e5e5e5; padding: 12px; }
     .composer input { flex: 1; border: 1px solid #ccc; padding: 12px; font-size: 14px; }
     .composer button { background: #111; color: #fff; border: none; padding: 0 24px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 30; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: min(440px, 92vw); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
+    .modal h3 { margin: 0; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .cart-item { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #eee; padding: 8px 0; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-actions button { padding: 8px 14px; border: 1px solid #111; background: #fff; cursor: pointer; font-size: 12px; text-transform: uppercase; }
+    .modal-actions button.primary { background: #111; color: #fff; }
   </style>
 </head>
 <body>
@@ -305,28 +350,64 @@ HTML_PAGE = """<!DOCTYPE html>
       <button type="button" onclick="quickAsk('Show backpacks')">Backpacks</button>
       <button type="button" onclick="quickAsk('Show bags and duffles')">Bags</button>
       <button type="button" onclick="quickAsk('Show accessories')">Accessories</button>
-      <button type="button" onclick="quickAsk('Personalisation options and return policy')">Personalisation</button>
+      <button type="button" onclick="quickAsk('Personalisation options and return policy')">Policies</button>
     </div>
-    <button type="button" class="bag-btn" id="bagBtn">Bag (0)</button>
+    <button type="button" class="bag-btn" id="bagBtn" onclick="openBag()">Bag (0)</button>
   </div>
 
   <div class="container">
     <div class="chat-box" id="chatBox">
-      <div class="msg bot">Welcome to Samsonite India. Ask by collection, colour, size (55 cm, 68 cm, 79 cm), SKU, warranty, or store policy.</div>
+      <div class="msg bot">Welcome to Samsonite India. Ask by collection, colour, size (55 cm, 68 cm, 79 cm), SKU, warranty, shipping/returns, or offers.</div>
     </div>
     <form class="composer" id="form">
-      <input id="input" placeholder="Search Samsonite India (e.g. SBL Westmere brown 55 cm)..." required />
+      <input id="input" placeholder="Search Samsonite India (e.g. Cabin spinner 55 cm, return policy, warranty)..." required />
       <button type="submit">Send</button>
     </form>
+  </div>
+
+  <div class="modal-backdrop" id="bagModal" onclick="if(event.target===this) closeBag()">
+    <div class="modal">
+      <h3>Your Bag</h3>
+      <div id="bagItems">Your bag is empty.</div>
+      <div id="bagTotal" style="font-weight:700; font-size:14px;"></div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeBag()">Close</button>
+        <button type="button" class="primary" onclick="closeBag()">Continue Shopping</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const sid = "s_" + Math.random().toString(36).slice(2, 9);
     const chatBox = document.getElementById("chatBox");
     const selectedSizes = {};
+    let currentCart = [];
 
     function escHtml(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function openBag() {
+      const box = document.getElementById("bagItems");
+      const tot = document.getElementById("bagTotal");
+      if (!currentCart.length) {
+        box.textContent = "Your bag is empty.";
+        tot.textContent = "";
+      } else {
+        box.innerHTML = currentCart.map(i => `
+          <div class="cart-item">
+            <div><strong>${escHtml(i.name)}</strong>${i.size ? " (" + escHtml(i.size) + ")" : ""} × ${Number(i.qty) || 1}</div>
+            <div>₹${((Number(i.price_inr) || 0) * (Number(i.qty) || 1)).toLocaleString("en-IN")}</div>
+          </div>
+        `).join("");
+        const sum = currentCart.reduce((acc, i) => acc + (Number(i.price_inr) || 0) * (Number(i.qty) || 1), 0);
+        tot.textContent = `Subtotal: ₹${sum.toLocaleString("en-IN")}`;
+      }
+      document.getElementById("bagModal").classList.add("open");
+    }
+
+    function closeBag() {
+      document.getElementById("bagModal").classList.remove("open");
     }
 
     function addMsg(text, role) {
@@ -416,7 +497,8 @@ HTML_PAGE = """<!DOCTYPE html>
         }
         addMsg(data.reply || "No response received.", "bot");
         renderCards(data.products || []);
-        const totalQty = (data.cart || []).reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
+        currentCart = data.cart || [];
+        const totalQty = currentCart.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
         document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
       } catch (err) {
         addMsg("Network error: " + err.message, "bot");
@@ -454,6 +536,7 @@ async def home():
 async def health():
     return {
         "status": "ok",
+        "model": MODEL_NAME,
         "catalog_items": len(CATALOG),
         "store_info_keys": list(STORE_INFO.keys()) if isinstance(STORE_INFO, dict) else [],
     }
@@ -494,13 +577,6 @@ async def chat_endpoint(req: ChatRequest):
                 "cart": CARTS.get(req.session_id, []),
             }
 
-        if not CATALOG:
-            return {
-                "reply": "Catalog is currently empty on the server. Please upload catalog.json to the repository and redeploy.",
-                "products": [],
-                "cart": CARTS.get(req.session_id, []),
-            }
-
         LAST_RESULTS[req.session_id] = []
         chat = get_chat(req.session_id)
 
@@ -519,16 +595,16 @@ async def chat_endpoint(req: ChatRequest):
                 raise
 
         if resp is None:
-            # Graceful fallback when Gemini is temporarily overloaded
-            search_products(req.session_id, query=msg, limit=6)
-            products = LAST_RESULTS.get(req.session_id, [])
-            if products:
-                names = ", ".join(p.get("name", "Item") for p in products[:4])
-                return {
-                    "reply": f"Our AI assistant is temporarily busy, but here are matching Samsonite India products: {names}.",
-                    "products": products,
-                    "cart": CARTS.get(req.session_id, []),
-                }
+            if CATALOG:
+                search_products(req.session_id, query=msg, limit=6)
+                products = LAST_RESULTS.get(req.session_id, [])
+                if products:
+                    names = ", ".join(p.get("name", "Item") for p in products[:4])
+                    return {
+                        "reply": f"Our AI assistant is temporarily busy, but here are matching Samsonite India products: {names}.",
+                        "products": products,
+                        "cart": CARTS.get(req.session_id, []),
+                    }
             raise last_err
 
         reply = (resp.text or "").strip()
@@ -537,7 +613,7 @@ async def chat_endpoint(req: ChatRequest):
         if not reply and products:
             names = ", ".join(p.get("name", "Item") for p in products[:4])
             reply = f"Here are matching Samsonite India options: {names}."
-        elif not reply:
+        elif not reply and CATALOG:
             search_products(req.session_id, query=msg, limit=6)
             products = LAST_RESULTS.get(req.session_id, [])
             if products:
