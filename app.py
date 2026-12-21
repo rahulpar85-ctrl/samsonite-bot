@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 import traceback
 import urllib.request
 from typing import Optional
@@ -502,7 +503,33 @@ async def chat_endpoint(req: ChatRequest):
 
         LAST_RESULTS[req.session_id] = []
         chat = get_chat(req.session_id)
-        resp = chat.send_message(f"[session_id={req.session_id}] {msg}")
+
+        resp = None
+        last_err = None
+        for attempt in range(3):
+            try:
+                resp = chat.send_message(f"[session_id={req.session_id}] {msg}")
+                break
+            except Exception as exc:
+                last_err = exc
+                err_txt = str(exc)
+                if "503" in err_txt or "UNAVAILABLE" in err_txt:
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                raise
+
+        if resp is None:
+            # Graceful fallback when Gemini is temporarily overloaded
+            search_products(req.session_id, query=msg, limit=6)
+            products = LAST_RESULTS.get(req.session_id, [])
+            if products:
+                names = ", ".join(p.get("name", "Item") for p in products[:4])
+                return {
+                    "reply": f"Our AI assistant is temporarily busy, but here are matching Samsonite India products: {names}.",
+                    "products": products,
+                    "cart": CARTS.get(req.session_id, []),
+                }
+            raise last_err
 
         reply = (resp.text or "").strip()
         products = LAST_RESULTS.get(req.session_id, [])
