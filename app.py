@@ -201,7 +201,7 @@ SYSTEM_INSTRUCTION = (
 def get_chat(session_id: str):
     if session_id not in SESSIONS:
         SESSIONS[session_id] = client.chats.create(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 tools=[search_products, add_to_cart, get_store_info],
