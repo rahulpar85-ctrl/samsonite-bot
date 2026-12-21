@@ -584,7 +584,7 @@ HTML_PAGE = """<!DOCTYPE html>
     .bag-btn { background: #111; color: #fff; border: none; padding: 9px 16px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
     .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
     .chat-box { background: #fff; border: 1px solid #e5e5e5; min-height: 62vh; max-height: 68vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 82%; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .msg { max-width: 82%; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
     .user { align-self: flex-end; background: #111; color: #fff; }
     .bot { align-self: flex-start; background: #fafafa; border: 1px solid #e5e5e5; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
@@ -603,6 +603,7 @@ HTML_PAGE = """<!DOCTYPE html>
     .composer { display: flex; gap: 10px; background: #fff; border: 1px solid #e5e5e5; padding: 12px; }
     .composer input { flex: 1; border: 1px solid #ccc; padding: 12px; font-size: 14px; }
     .composer button { background: #111; color: #fff; border: none; padding: 0 24px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+    .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 30; align-items: center; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; width: min(460px, 92vw); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
@@ -630,11 +631,11 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <div class="container">
     <div class="chat-box" id="chatBox">
-      <div class="msg bot">Welcome to Samsonite India. Ask naturally—e.g. "cabin bag for IndiGo under ₹18k", "compare the last two", "return & refund policy", or "warranty claim help".</div>
+      <div class="msg bot">Welcome to Samsonite India. Ask naturally, e.g. "cabin bag for IndiGo under Rs. 18k", "compare the last two", "return and refund policy", or "warranty claim help".</div>
     </div>
-    <form class="composer" id="form">
-      <input id="input" placeholder="Ask about collections, sizes (55/68/79 cm), comparisons, offers, or support..." required />
-      <button type="submit">Send</button>
+    <form class="composer" id="form" action="javascript:void(0);" onsubmit="return false;">
+      <input id="input" type="text" autocomplete="off" placeholder="Ask about collections, sizes (55/68/79 cm), comparisons, offers, or support..." />
+      <button id="sendBtn" type="submit">Send</button>
     </form>
   </div>
 
@@ -655,12 +656,18 @@ HTML_PAGE = """<!DOCTYPE html>
   <script>
     const sid = "s_" + Math.random().toString(36).slice(2, 9);
     const chatBox = document.getElementById("chatBox");
+    const form = document.getElementById("form");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
     const selectedSizes = {};
     let currentCart = [];
     let promoNote = "";
+    let isSending = false;
 
     function escHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m];
+      });
     }
 
     function openBag() {
@@ -672,17 +679,47 @@ HTML_PAGE = """<!DOCTYPE html>
         tot.textContent = "";
         promo.textContent = "";
       } else {
-        box.innerHTML = currentCart.map(i => `
-          <div class="cart-item">
-            <div><strong>${escHtml(i.name)}</strong>${i.size ? " (" + escHtml(i.size) + ")" : ""} × ${Number(i.qty) || 1}</div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span>₹${((Number(i.price_inr) || 0) * (Number(i.qty) || 1)).toLocaleString("en-IN")}</span>
-              <button type="button" class="mini-btn" onclick="send('Remove ${escHtml(i.sku)} from cart'); closeBag();">Remove</button>
-            </div>
-          </div>
-        `).join("");
-        const sum = currentCart.reduce((acc, i) => acc + (Number(i.price_inr) || 0) * (Number(i.qty) || 1), 0);
-        tot.textContent = `Subtotal: ₹${sum.toLocaleString("en-IN")}`;
+        box.innerHTML = "";
+        currentCart.forEach(function(i) {
+          const qty = Number(i.qty) || 1;
+          const lineTotal = (Number(i.price_inr) || 0) * qty;
+          const row = document.createElement("div");
+          row.className = "cart-item";
+
+          const info = document.createElement("div");
+          const strong = document.createElement("strong");
+          strong.textContent = i.name || i.sku || "Item";
+          info.appendChild(strong);
+          if (i.size) info.appendChild(document.createTextNode(" (" + i.size + ")"));
+          info.appendChild(document.createTextNode(" x " + qty));
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.alignItems = "center";
+          right.style.gap = "6px";
+
+          const priceSpan = document.createElement("span");
+          priceSpan.textContent = "Rs. " + lineTotal.toLocaleString("en-IN");
+
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "mini-btn";
+          remBtn.textContent = "Remove";
+          remBtn.addEventListener("click", function() {
+            send("Remove " + (i.sku || "") + " from cart");
+            closeBag();
+          });
+
+          right.appendChild(priceSpan);
+          right.appendChild(remBtn);
+          row.appendChild(info);
+          row.appendChild(right);
+          box.appendChild(row);
+        });
+        const sum = currentCart.reduce(function(acc, i) {
+          return acc + (Number(i.price_inr) || 0) * (Number(i.qty) || 1);
+        }, 0);
+        tot.textContent = "Subtotal: Rs. " + sum.toLocaleString("en-IN");
         promo.textContent = promoNote;
       }
       document.getElementById("bagModal").classList.add("open");
@@ -692,23 +729,13 @@ HTML_PAGE = """<!DOCTYPE html>
       document.getElementById("bagModal").classList.remove("open");
     }
 
-    function formatReplyHtml(text) {
-      const safe = escHtml(text || "");
-      return safe
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\n/g, "<br/>");
-    }
-
     function addMsg(text, role) {
       const div = document.createElement("div");
       div.className = "msg " + role;
-      if (role === "bot") {
-        div.innerHTML = formatReplyHtml(text);
-      } else {
-        div.textContent = text;
-      }
+      div.textContent = String(text || "").split("**").join("");
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
     }
 
     function renderCards(products) {
@@ -716,57 +743,66 @@ HTML_PAGE = """<!DOCTYPE html>
       const grid = document.createElement("div");
       grid.className = "grid";
 
-      products.forEach((p, idx) => {
-        const rawSku = String(p.sku || p.sku_official || `item_${idx}`);
+      products.forEach(function(p, idx) {
+        const rawSku = String(p.sku || p.sku_official || ("item_" + idx));
         const skuCode = String(p.sku_official || p.sku || "");
         const sizes = Array.isArray(p.sizes_available) ? p.sizes_available : [];
         const rawPrice = Number(p.price_inr || 0);
-        const priceLabel = rawPrice > 0 ? `₹${rawPrice.toLocaleString("en-IN")}` : "Check site for price";
+        const priceLabel = rawPrice > 0 ? ("Rs. " + rawPrice.toLocaleString("en-IN")) : "Check site for price";
         const cleanCol = (p.color && String(p.color).trim().length > 1) ? String(p.color).trim() : "";
-        const imgUrl = (p.image && String(p.image).startsWith("http")) ? `/img?url=${encodeURIComponent(p.image)}` : "";
+        const imgUrl = (p.image && String(p.image).startsWith("http")) ? ("/img?url=" + encodeURIComponent(p.image)) : "";
         const safeUrl = (p.url && String(p.url).startsWith("http")) ? escHtml(p.url) : "#";
 
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-          <div class="stock">${p.in_stock !== false ? "• In Stock" : "Out of Stock"}</div>
-          ${imgUrl
-            ? `<a href="${safeUrl}" target="_blank" rel="noopener"><img src="${imgUrl}" alt="${escHtml(p.name)}" onerror="this.outerHTML='<div class=\\'img-placeholder\\'>Image unavailable</div>'"/></a>`
-            : `<div class="img-placeholder">Image unavailable</div>`}
-          <div class="line">${escHtml(p.brand_line || "Samsonite")}</div>
-          <a class="title" href="${safeUrl}" target="_blank" rel="noopener">${escHtml(p.name)}</a>
-          <div class="price">${priceLabel}${p.discount_pct ? ` <span style="font-size:12px; color:#0f766e;">(${escHtml(p.discount_pct)}% off)</span>` : ""}</div>
-          <div class="sizes"></div>
-          <div class="specs">
-            ${skuCode ? `<strong>SKU:</strong> ${escHtml(skuCode)}<br/>` : ""}
-            ${cleanCol ? `<strong>Colour:</strong> ${escHtml(cleanCol)}<br/>` : ""}
-            ${p.material ? `<strong>Material:</strong> ${escHtml(p.material)}<br/>` : ""}
-            ${p.size_cm ? `<strong>Dimension:</strong> ${escHtml(p.size_cm)}<br/>` : ""}
-            ${p.volume ? `<strong>Volume:</strong> ${escHtml(p.volume)}<br/>` : ""}
-            ${p.weight ? `<strong>Weight:</strong> ${escHtml(p.weight)}<br/>` : ""}
-            ${p.warranty ? `<strong>Warranty:</strong> ${escHtml(p.warranty)}` : ""}
-          </div>
-          <button type="button" class="add-btn">Add to Cart</button>
-        `;
+        card.innerHTML =
+          '<div class="stock">' + (p.in_stock !== false ? "In Stock" : "Out of Stock") + '</div>' +
+          (imgUrl
+            ? '<a href="' + safeUrl + '" target="_blank" rel="noopener"><img class="p-img" src="' + imgUrl + '" alt="' + escHtml(p.name) + '"/></a>'
+            : '<div class="img-placeholder">Image unavailable</div>') +
+          '<div class="line">' + escHtml(p.brand_line || "Samsonite") + '</div>' +
+          '<a class="title" href="' + safeUrl + '" target="_blank" rel="noopener">' + escHtml(p.name) + '</a>' +
+          '<div class="price">' + priceLabel + (p.discount_pct ? (' <span style="font-size:12px; color:#0f766e;">(' + escHtml(p.discount_pct) + '% off)</span>') : '') + '</div>' +
+          '<div class="sizes"></div>' +
+          '<div class="specs">' +
+            (skuCode ? '<strong>SKU:</strong> ' + escHtml(skuCode) + '<br/>' : '') +
+            (cleanCol ? '<strong>Colour:</strong> ' + escHtml(cleanCol) + '<br/>' : '') +
+            (p.material ? '<strong>Material:</strong> ' + escHtml(p.material) + '<br/>' : '') +
+            (p.size_cm ? '<strong>Dimension:</strong> ' + escHtml(p.size_cm) + '<br/>' : '') +
+            (p.volume ? '<strong>Volume:</strong> ' + escHtml(p.volume) + '<br/>' : '') +
+            (p.weight ? '<strong>Weight:</strong> ' + escHtml(p.weight) + '<br/>' : '') +
+            (p.warranty ? '<strong>Warranty:</strong> ' + escHtml(p.warranty) : '') +
+          '</div>' +
+          '<button type="button" class="add-btn">Add to Cart</button>';
+
+        const imgEl = card.querySelector("img.p-img");
+        if (imgEl) {
+          imgEl.addEventListener("error", function() {
+            const ph = document.createElement("div");
+            ph.className = "img-placeholder";
+            ph.textContent = "Image unavailable";
+            if (imgEl.parentNode) imgEl.parentNode.replaceChild(ph, imgEl);
+          });
+        }
 
         const szBox = card.querySelector(".sizes");
-        sizes.forEach((s, i) => {
+        sizes.forEach(function(s, i) {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "size-chip" + (i === 0 ? " active" : "");
           b.textContent = String(s);
           if (i === 0) selectedSizes[rawSku] = String(s);
-          b.onclick = () => {
-            szBox.querySelectorAll(".size-chip").forEach(x => x.classList.remove("active"));
+          b.onclick = function() {
+            szBox.querySelectorAll(".size-chip").forEach(function(x) { x.classList.remove("active"); });
             b.classList.add("active");
             selectedSizes[rawSku] = String(s);
           };
           szBox.appendChild(b);
         });
 
-        card.querySelector(".add-btn").onclick = () => {
+        card.querySelector(".add-btn").onclick = function() {
           const sz = selectedSizes[rawSku] || "";
-          send(`Add ${p.name || rawSku} (${rawSku})${sz ? " size " + sz : ""} to cart`);
+          send("Add " + (p.name || rawSku) + " (" + rawSku + ")" + (sz ? " size " + sz : "") + " to cart");
         };
 
         grid.appendChild(card);
@@ -777,45 +813,71 @@ HTML_PAGE = """<!DOCTYPE html>
     }
 
     async function send(text) {
-      addMsg(text, "user");
+      const cleanText = String(text || "").trim();
+      if (!cleanText || isSending) return;
+      isSending = true;
+      sendBtn.disabled = true;
+
+      addMsg(cleanText, "user");
+      const pendingBubble = addMsg("Searching Samsonite India...", "bot");
+
       try {
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: sid, message: text })
+          body: JSON.stringify({ session_id: sid, message: cleanText })
         });
-        const data = await res.json().catch(() => ({}));
+        const rawBody = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawBody);
+        } catch (parseErr) {
+          data = { detail: rawBody || "Invalid JSON response from server." };
+        }
+
         if (!res.ok) {
-          addMsg("Error: " + (data.detail || res.statusText || "Request failed"), "bot");
+          pendingBubble.textContent = "Error (" + res.status + "): " + (data.detail || res.statusText || "Request failed");
           return;
         }
-        addMsg(data.reply || "No response received.", "bot");
+
+        pendingBubble.textContent = String(data.reply || "No response received.").split("**").join("");
         renderCards(data.products || []);
-        currentCart = data.cart || [];
+        currentCart = Array.isArray(data.cart) ? data.cart : [];
         promoNote = data.promo_note || "";
-        const totalQty = currentCart.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
-        document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
+        const totalQty = currentCart.reduce(function(acc, item) { return acc + (Number(item.qty) || 1); }, 0);
+        document.getElementById("bagBtn").textContent = "Bag (" + totalQty + ")";
       } catch (err) {
-        addMsg("Network error: " + err.message, "bot");
+        pendingBubble.textContent = "Network error: " + (err && err.message ? err.message : String(err));
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
       }
     }
 
     function quickAsk(q) { send(q); }
 
-    document.getElementById("form").addEventListener("submit", e => {
-      e.preventDefault();
-      const inp = document.getElementById("input");
-      const val = inp.value.trim();
-      if (val) {
-        send(val);
-        inp.value = "";
+    function submitComposer(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      const val = (inputEl.value || "").trim();
+      if (!val) return false;
+      inputEl.value = "";
+      send(val);
+      return false;
+    }
+
+    form.addEventListener("submit", submitComposer);
+    sendBtn.addEventListener("click", submitComposer);
+    inputEl.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitComposer(e);
       }
     });
   </script>
 </body>
 </html>
 """
-
 
 class ChatRequest(BaseModel):
     session_id: str
