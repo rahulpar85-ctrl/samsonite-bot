@@ -22,7 +22,9 @@ CATALOG_FILE = "catalog.json"
 CATALOG: list[dict] = []
 if os.path.exists(CATALOG_FILE):
     with open(CATALOG_FILE, "r", encoding="utf-8") as f:
-        CATALOG = json.load(f)
+        loaded_catalog = json.load(f)
+        if isinstance(loaded_catalog, list):
+            CATALOG = loaded_catalog
 
 SITE_INFO_FILE = "site_info.json"
 STORE_INFO: dict = {
@@ -47,9 +49,24 @@ OFFTOPIC_RE = re.compile(
     re.I,
 )
 DOMAIN_RE = re.compile(
-    r"\b(samsonite|westmere|luggage|spinner|backpack|bag|duffle|accessories|personalise|sku|mrp|warranty|size|55\s*cm|68\s*cm|79\s*cm|cart|bag|return|shipping|store)\b",
+    r"\b(samsonite|westmere|luggage|hard\s*luggage|hardside|softside|spinner|backpack|bag|duffle|accessories|personalise|sku|mrp|warranty|size|55\s*cm|68\s*cm|79\s*cm|cart|return|shipping|store|policy)\b",
     re.I,
 )
+
+
+def _norm_cat(cat: Optional[str]) -> Optional[str]:
+    if not cat:
+        return None
+    c = cat.strip().lower()
+    if "back" in c or "laptop" in c:
+        return "backpack"
+    if "duff" in c or "bag" in c:
+        return "duffle"
+    if "acc" in c or "tag" in c or "sleeve" in c:
+        return "accessories"
+    if "lug" in c or "spinner" in c or "trunk" in c:
+        return "luggage"
+    return c
 
 
 def search_products(
@@ -63,13 +80,14 @@ def search_products(
 ) -> dict:
     """Search Samsonite India catalog by query, category, colour, size (e.g. 55 cm, 68 cm, 79 cm), or budget."""
     q = (query or "").strip().lower()
-    cat = (category or "").strip().lower()
+    cat = _norm_cat(category)
     col = (color or "").strip().lower()
     sz = (size_query or "").strip().lower()
 
     scored = []
     for p in CATALOG:
-        if cat and cat not in str(p.get("category", "")).lower():
+        item_cat = str(p.get("category", "")).lower()
+        if cat and cat not in item_cat:
             continue
         price = int(p.get("price_inr") or 0)
         if max_price_inr is not None and price > 0 and price > max_price_inr:
@@ -79,8 +97,11 @@ def search_products(
         hay = " ".join([
             str(p.get("brand_line", "")),
             str(p.get("name", "")),
+            str(p.get("sku", "")),
             str(p.get("sku_official", "")),
             str(p.get("color", "")),
+            str(p.get("material", "")),
+            str(p.get("shell_type", "")),
             str(p.get("size_cm", "")),
             str(p.get("volume", "")),
             str(p.get("weight", "")),
@@ -90,6 +111,8 @@ def search_products(
         ]).lower()
 
         score = float(fuzz.WRatio(q, hay)) if q else 50.0
+        if "hard" in q and any(k in hay for k in ("hard", "polycarbonate", "curv", "roxkin", "spinner")):
+            score += 20.0
         if col:
             score += 25.0 if col in str(p.get("color", "")).lower() else -10.0
         if sz:
@@ -118,6 +141,8 @@ def search_products(
                 "mrp_inr": x.get("mrp_inr"),
                 "personalisation_available": x.get("personalisation_available"),
                 "in_stock": x.get("in_stock", True),
+                "url": x.get("url", ""),
+                "image": x.get("image", ""),
             }
             for x in shown
         ],
@@ -197,13 +222,13 @@ HTML_PAGE = """<!DOCTYPE html>
     body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; background: #f2f2f2; color: #111; }
     .topbar { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
     .brand-logo { font-weight: 800; letter-spacing: 0.14em; font-size: 18px; }
-    .nav-pills { display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav-pills { display: flex; gap: 18px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; flex-wrap: wrap; }
     .nav-pills button { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0; cursor: pointer; font-weight: 600; color: #111; }
     .nav-pills button:hover { border-bottom-color: #111; }
     .bag-btn { background: #111; color: #fff; border: none; padding: 9px 16px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
     .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
     .chat-box { background: #fff; border: 1px solid #e5e5e5; min-height: 62vh; max-height: 68vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 82%; padding: 12px 16px; font-size: 14px; line-height: 1.5; }
+    .msg { max-width: 82%; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
     .user { align-self: flex-end; background: #111; color: #fff; }
     .bot { align-self: flex-start; background: #fafafa; border: 1px solid #e5e5e5; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
@@ -271,11 +296,11 @@ HTML_PAGE = """<!DOCTYPE html>
         card.className = "card";
         card.innerHTML = `
           <div class="stock">${p.in_stock !== false ? "• In Stock" : "Out of Stock"}</div>
-          <a href="${p.url}" target="_blank"><img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'"/></a>
+          <a href="${p.url || "#"}" target="_blank"><img src="${p.image || ""}" alt="${p.name || ""}" onerror="this.style.display='none'"/></a>
           <div class="line">${p.brand_line || "Samsonite"}</div>
-          <a class="title" href="${p.url}" target="_blank">${p.name}</a>
+          <a class="title" href="${p.url || "#"}" target="_blank">${p.name || ""}</a>
           <div class="price">₹${Number(p.price_inr || 0).toLocaleString("en-IN")}</div>
-          <div class="sizes" id="sz_${p.sku}"></div>
+          <div class="sizes" id="sz_${p.sku || ""}"></div>
           <div class="specs">
             ${skuCode ? `<strong>SKU:</strong> ${skuCode}<br/>` : ""}
             ${p.color ? `<strong>Colour:</strong> ${p.color}<br/>` : ""}
@@ -284,11 +309,11 @@ HTML_PAGE = """<!DOCTYPE html>
             ${p.weight ? `<strong>Weight:</strong> ${p.weight}<br/>` : ""}
             ${p.warranty ? `<strong>Warranty:</strong> ${p.warranty}` : ""}
           </div>
-          <button class="add-btn" onclick="addBag('${p.sku}','${String(p.name || "").replace(/'/g,"\\'")}')">Add to Cart</button>
+          <button class="add-btn" onclick="addBag('${p.sku || ""}','${String(p.name || "").replace(/'/g,"\\'")}')">Add to Cart</button>
         `;
         grid.appendChild(card);
 
-        const szBox = card.querySelector(`#sz_${CSS.escape(p.sku)}`);
+        const szBox = card.querySelector(`#sz_${CSS.escape(p.sku || "")}`);
         sizes.forEach((s, i) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -314,8 +339,12 @@ HTML_PAGE = """<!DOCTYPE html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: sid, message: text })
       });
-      const data = await res.json();
-      addMsg(data.reply || "", "bot");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        addMsg("Error: " + (data.detail || res.statusText || "Request failed"), "bot");
+        return;
+      }
+      addMsg(data.reply || "No response received.", "bot");
       renderCards(data.products || []);
       const totalQty = (data.cart || []).reduce((acc, item) => acc + (item.qty || 1), 0);
       document.getElementById("bagBtn").textContent = `Bag (${totalQty})`;
@@ -351,6 +380,15 @@ async def home():
     return HTML_PAGE
 
 
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "catalog_items": len(CATALOG),
+        "store_info_keys": list(STORE_INFO.keys()) if isinstance(STORE_INFO, dict) else [],
+    }
+
+
 @app.post("/chat")
 async def chat_endpoint(req: ChatRequest):
     try:
@@ -361,12 +399,36 @@ async def chat_endpoint(req: ChatRequest):
                 "products": [],
                 "cart": CARTS.get(req.session_id, []),
             }
+
+        if not CATALOG:
+            return {
+                "reply": "Catalog is currently empty on the server. Please upload catalog.json to the repository and redeploy.",
+                "products": [],
+                "cart": CARTS.get(req.session_id, []),
+            }
+
         LAST_RESULTS[req.session_id] = []
         chat = get_chat(req.session_id)
         resp = chat.send_message(f"[session_id={req.session_id}] {msg}")
+
+        reply = (resp.text or "").strip()
+        products = LAST_RESULTS.get(req.session_id, [])
+
+        if not reply and products:
+            names = ", ".join(p.get("name", "Item") for p in products[:4])
+            reply = f"Here are matching Samsonite India options: {names}."
+        elif not reply:
+            search_products(req.session_id, query=msg, limit=6)
+            products = LAST_RESULTS.get(req.session_id, [])
+            if products:
+                names = ", ".join(p.get("name", "Item") for p in products[:4])
+                reply = f"Here are matching Samsonite India options: {names}."
+            else:
+                reply = "No matching Samsonite India products were found. Try searching by collection, colour, size (55 cm, 68 cm, 79 cm), or SKU."
+
         return {
-            "reply": resp.text or "",
-            "products": LAST_RESULTS.get(req.session_id, []),
+            "reply": reply,
+            "products": products,
             "cart": CARTS.get(req.session_id, []),
         }
     except Exception as e:
