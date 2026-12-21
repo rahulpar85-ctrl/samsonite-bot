@@ -2,6 +2,6 @@ fastapi
 uvicorn
 pydantic
 google-genai
-requests
+playwright
 beautifulsoup4
 rapidfuzz
