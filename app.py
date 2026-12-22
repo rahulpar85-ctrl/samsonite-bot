@@ -34,6 +34,11 @@ SYNC_STATE = {
     "message": "Ready",
 }
 
+BAD_LABELS = {
+    "", "service & warranty", "warranty", "policy", "terms",
+    "specifications", "features", "samsonite", "null", "none",
+}
+
 
 def _clean_text(s: str) -> str:
     return re.sub(r"\s+", " ", (s or "").strip())
@@ -41,7 +46,11 @@ def _clean_text(s: str) -> str:
 
 def _clean_color(val: Optional[str]) -> str:
     s = (val or "").strip()
-    if len(s) <= 1 or s.upper() in {"S", "M", "L", "XL", "XS", "NA", "N/A", "POLICY"}:
+    if (
+        len(s) <= 1
+        or s.upper() in {"S", "M", "L", "XL", "XS", "NA", "N/A", "POLICY"}
+        or re.fullmatch(r"\d+|\d+\s*cm", s, flags=re.I)
+    ):
         return ""
     return s
 
@@ -58,25 +67,50 @@ def _strip_ss(s: str) -> str:
     return re.sub(r"^ss-", "", (s or "").strip().lower())
 
 
+def _clean_reply_text(text: str) -> str:
+    cleaned = str(text or "").replace("```", "").replace("`", "").replace("**", "")
+    cleaned = re.sub(r"^\s*\*\s+", "- ", cleaned, flags=re.M)
+    cleaned = re.sub(r"https?://\S+", "", cleaned)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
+def _derive_collection(raw: dict, url: str, brand_line: str) -> str:
+    col = _clean_text(str(raw.get("collection") or "")).split(",")[0].strip()
+    if col and col.lower() not in BAD_LABELS:
+        return col.upper()
+
+    m = re.search(r"/(?:samsonite|samsonite-black-label|samsonite-red)/([^/]+)/", url, flags=re.I)
+    if m:
+        derived = m.group(1).replace("-", " ").strip().upper()
+        if derived.lower() not in BAD_LABELS:
+            return derived
+
+    parts = [p for p in urlparse(url).path.split("/") if p and not p.lower().endswith(".html")]
+    for p in parts:
+        if p.lower() not in {"samsonite", "samsonite-black-label", "samsonite-red"}:
+            derived = p.replace("-", " ").strip().upper()
+            if derived.lower() not in BAD_LABELS:
+                return derived
+
+    return brand_line.upper() if brand_line.lower() not in BAD_LABELS else "SAMSONITE"
+
+
 def _normalize_product_record(raw: dict) -> dict:
-    """Normalize a scraped product record so names, prices, SKUs, and specs never fall back to 'Service & Warranty'."""
+    """Normalize a scraped product record so names, collections, prices, SKUs, and specs are clean."""
     url = str(raw.get("url") or "").strip()
     sku_off = str(raw.get("sku_official") or "").strip()
     sku = str(raw.get("sku") or sku_off or "").strip()
 
-    m_col = re.search(r"/samsonite/[^/]+/([^/]+)/ss-", url, flags=re.I)
     brand_line = _clean_text(str(raw.get("brand_line") or "Samsonite"))
-    if brand_line.lower() in {"service & warranty", "warranty"}:
+    if brand_line.lower() in {"service & warranty", "warranty", "null", "none", ""}:
         brand_line = "Samsonite"
 
-    collection = (
-        _clean_text(str(raw.get("collection") or ""))
-        or (m_col.group(1).replace("-", " ").upper() if m_col else "")
-        or brand_line.upper()
-    )
+    collection = _derive_collection(raw, url, brand_line)
 
     slug_name = ""
     if url:
+        m_col = re.search(r"/samsonite/[^/]+/([^/]+)/ss-", url, flags=re.I)
         if m_col:
             slug_name = m_col.group(1).replace("-", " ").title()
         else:
@@ -92,17 +126,23 @@ def _normalize_product_record(raw: dict) -> dict:
             elif slug:
                 slug_name = slug.replace("-", " ").title()
 
-    raw_name = _clean_text(str(raw.get("name") or ""))
-    bad_names = {"service & warranty", "warranty", "specifications", "features", "samsonite", ""}
-    if raw_name.lower() in bad_names:
+    raw_name = _clean_text(str(raw.get("name") or "")).split(",")[0].strip()
+    if raw_name.lower() in BAD_LABELS:
         name = slug_name or sku_off or sku or "Samsonite Product"
     else:
         name = raw_name
 
     price = _clean_price(raw.get("price_inr"))
     mrp = _clean_price(raw.get("mrp_inr"))
-    if price == 45000 and not mrp and not raw.get("specs"):
+    specs = raw.get("specs") if isinstance(raw.get("specs"), dict) else {}
+
+    # Clear known 45000 carousel fallback on non-Streamlite items
+    is_streamlite = "streamlite" in f"{collection} {name} {url}".lower() or _strip_ss(sku) == "164694-2724"
+    if price == 45000 and not is_streamlite:
         price = 0
+        if mrp == 45000:
+            mrp = 0
+
     if mrp and price and mrp < price:
         mrp = price
     discount = raw.get("discount_pct")
@@ -113,8 +153,7 @@ def _normalize_product_record(raw: dict) -> dict:
     if mrp > price > 0 and discount_pct <= 0:
         discount_pct = round(((mrp - price) / mrp) * 100)
 
-    specs = raw.get("specs") if isinstance(raw.get("specs"), dict) else {}
-    size_cm = _clean_text(str(raw.get("size_cm") or specs.get("dimension") or specs.get("dimensions") or ""))
+    size_cm = _clean_text(str(raw.get("size_cm") or raw.get("dimension") or specs.get("dimension") or specs.get("dimensions") or ""))
     volume = _clean_text(str(raw.get("volume") or specs.get("volume") or ""))
     weight = _clean_text(str(raw.get("weight") or specs.get("weight") or ""))
     material = _clean_text(str(raw.get("material") or specs.get("material") or ""))
@@ -128,14 +167,22 @@ def _normalize_product_record(raw: dict) -> dict:
         sizes = [s for s in sizes if s.lower() != "55 cm"]
 
     colors_raw = raw.get("colors_available")
-    colors = [str(c).strip() for c in colors_raw if str(c).strip()] if isinstance(colors_raw, list) else []
+    colors = []
+    if isinstance(colors_raw, list):
+        for c in colors_raw:
+            cc = _clean_color(str(c))
+            if cc and cc not in colors:
+                colors.append(cc)
     color = _clean_color(raw.get("color")) or (colors[0] if colors else "")
+    if color and color not in colors:
+        colors.insert(0, color)
 
     img = str(raw.get("image") or "").strip()
     if img and not img.startswith("http"):
-        img = urljoin("https://www.samsonite.in/", img)
+        img = urljoin("[https://www.samsonite.in/](https://www.samsonite.in/)", img)
 
     cat = _clean_text(str(raw.get("category") or "luggage")).lower()
+    full_name = name if collection.lower() in name.lower() else f"{collection} {name}".strip()
 
     return {
         "sku": sku,
@@ -144,6 +191,7 @@ def _normalize_product_record(raw: dict) -> dict:
         "collection": collection,
         "category": cat,
         "name": name,
+        "full_name": full_name,
         "color": color,
         "colors_available": colors,
         "material": material,
@@ -166,8 +214,8 @@ def _normalize_product_record(raw: dict) -> dict:
 
 
 def _load_catalog() -> list[dict]:
-    """Load product catalog list from products_catalog.json (preferred) or catalog.json."""
-    for path in (os.environ.get("CATALOG_FILE", "products_catalog.json"), "catalog.json"):
+    """Load product catalog list from catalog.json (preferred) or products_catalog.json."""
+    for path in (os.environ.get("CATALOG_FILE", "catalog.json"), "products_catalog.json"):
         if path and os.path.exists(path):
             try:
                 with open(path, "r", encoding="utf-8") as f:
@@ -188,7 +236,7 @@ def _load_catalog() -> list[dict]:
 
 
 def _save_catalog(rows: list[dict]) -> None:
-    for path in (os.environ.get("CATALOG_FILE", "products_catalog.json"), "catalog.json"):
+    for path in (os.environ.get("CATALOG_FILE", "catalog.json"), "products_catalog.json"):
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(rows, f, indent=2, ensure_ascii=False)
@@ -215,7 +263,7 @@ SYNC_STATE["total_items"] = len(CATALOG)
 
 SITE_INFO_FILE = os.environ.get("SITE_INFO_FILE", "site_info.json")
 STORE_INFO: dict = {
-    "official_website": "https://www.samsonite.in/",
+    "official_website": "[https://www.samsonite.in/](https://www.samsonite.in/)",
     "fake_website_alert": "ALERT: www.samsonite.in is the only official Samsonite website in India.",
     "shipping": "Free shipping on eligible orders (*T&C apply). Standard delivery is typically within 5 working days after confirmation.",
     "returns_and_exchanges": "7-day domestic return policy for unused/damaged items in original packaging with tags, invoice, and guarantee card. Direct exchanges are not supported for online orders.",
@@ -332,8 +380,8 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
     matched = []
     seen_keys = set()
 
-    # 1. Explicit SKU codes mentioned in reply (e.g., ss-156626-1633 or 156626-1633)
-    sku_codes = re.findall(r"\b(?:ss-)?\d{5,8}[-_][A-Z0-9]+\b", reply, flags=re.I)
+    # 1. Explicit SKU codes mentioned in reply (e.g., ss-156626-1633 or XA60001-1633)
+    sku_codes = re.findall(r"\b(?:ss-)?[a-z0-9]{2,8}[-_]\d{3,6}\b", reply, flags=re.I)
     by_sku = {}
     for p in products or []:
         for k in (p.get("sku"), p.get("sku_official")):
@@ -362,7 +410,7 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
         "large", "medium", "small", "bag", "bags", "luggage", "set", "inch", "cm", "series"
     }
     for p in products or []:
-        name = str(p.get("name") or "").strip()
+        name = str(p.get("full_name") or p.get("name") or "").strip()
         name_low = name.lower()
         tokens = [
             tok for tok in re.split(r"[^a-z0-9]+", name_low)
@@ -387,6 +435,7 @@ def _serialize_product(x: dict) -> dict:
         "collection": norm.get("collection") or norm.get("brand_line") or "Samsonite",
         "category": norm.get("category") or "",
         "name": norm.get("name") or "",
+        "full_name": norm.get("full_name") or norm.get("name") or "",
         "color": norm.get("color") or "",
         "colors_available": norm.get("colors_available") or [],
         "material": norm.get("material") or "",
@@ -417,7 +466,7 @@ def _find_product(sku_or_name: str) -> Optional[dict]:
         if key_norm in {_strip_ss(str(p.get("sku", ""))), _strip_ss(str(p.get("sku_official", "")))}:
             return p
     for p in CATALOG:
-        if key in str(p.get("name", "")).lower():
+        if key in str(p.get("full_name", "")).lower() or key in str(p.get("name", "")).lower():
             return p
     return None
 
@@ -589,12 +638,12 @@ def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) ->
         cart.append({
             "key": key,
             "sku": prod_sku,
-            "name": prod.get("name") or prod_sku,
+            "name": prod.get("full_name") or prod.get("name") or prod_sku,
             "size": eff_size,
             "price_inr": _clean_price(prod.get("price_inr")),
             "qty": qty,
         })
-    return {"status": "added", "item": prod.get("name") or prod_sku, "size": eff_size, **_cart_summary(session_id)}
+    return {"status": "added", "item": prod.get("full_name") or prod.get("name") or prod_sku, "size": eff_size, **_cart_summary(session_id)}
 
 
 def update_cart_qty(session_id: str, sku: str, quantity: int, size: str = "") -> dict:
@@ -682,7 +731,7 @@ def _sync_catalog_worker() -> None:
     SYNC_STATE["message"] = "Checking samsonite.in sitemap for new products..."
     try:
         req = urllib.request.Request(
-            "https://www.samsonite.in/sitemap.xml",
+            "[https://www.samsonite.in/sitemap.xml](https://www.samsonite.in/sitemap.xml)",
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36"},
         )
         with urllib.request.urlopen(req, timeout=20) as resp:
@@ -734,13 +783,15 @@ def _sync_catalog_worker() -> None:
 
 
 SYSTEM_INSTRUCTION = (
-    "You are the official Samsonite India storefront assistant for https://www.samsonite.in/. "
+    "You are the official Samsonite India storefront assistant for [https://www.samsonite.in/](https://www.samsonite.in/). "
     "Use search_products for shopping queries, compare_products for comparisons, "
     "add_to_cart / update_cart_qty / remove_from_cart / clear_cart for bag actions, "
     "get_store_info for official policies/promos/fraud alerts, and route_support_request for escalations. "
     "CRITICAL: Only recommend products returned by search_products/compare_products. "
-    "Do NOT paste raw image URLs or raw product links inside the text reply; the UI renders product cards with images, names, prices, SKUs, and specs automatically. "
-    "Keep recommendations concise (3-5 items) and match the exact product names and SKUs from the tool output."
+    "Always refer to products by their full_name (collection + variant) and exact SKU from the tool output. "
+    "If price_inr is 0 or missing, say 'Price on request' instead of guessing a price. "
+    "Write in clean plain text: do NOT use backticks around SKUs, markdown asterisks, raw image URLs, or raw product links; "
+    "the UI renders product cards automatically. Keep recommendations concise (3-5 items)."
 )
 
 
@@ -854,7 +905,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   <div class="sync-bar">
     <span id="syncStatus">Catalog ready</span>
-    <span>Official site: https://www.samsonite.in/</span>
+    <span>Official site: [https://www.samsonite.in/](https://www.samsonite.in/)</span>
   </div>
 
   <div class="container">
@@ -904,6 +955,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return String(s || "").replace(/[&<>"']/g, function(m) {
         return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m];
       });
+    }
+
+    function cleanDisplayText(text) {
+      return String(text || "")
+        .split("```").join("")
+        .split("`").join("")
+        .split("**").join("")
+        .replace(/^\s*\*\s+/gm, "- ")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\(\s*\)/g, "")
+        .trim();
     }
 
     async function refreshCatalogStatus() {
@@ -993,11 +1055,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function addMsg(text, role) {
       const div = document.createElement("div");
       div.className = "msg " + role;
-      const cleaned = String(text || "")
-        .split("**").join("")
-        .replace(/https?:\/\/\S+/g, "")
-        .replace(/\(\s*\)/g, "");
-      div.textContent = cleaned.trim();
+      div.textContent = cleanDisplayText(text);
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
       return div;
@@ -1037,7 +1095,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           : ["55 cm", "68 cm", "79 cm"];
         const colors = Array.isArray(p.colors_available) && p.colors_available.length
           ? p.colors_available
-          : (p.color ? [p.color] : ["Black"]);
+          : (p.color ? [p.color] : []);
         const activeColor = colors[0] || "";
         const rawPrice = Number(p.price_inr || 0);
         const priceFormatted = rawPrice > 0
@@ -1053,18 +1111,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
         card.className = "card";
         card.innerHTML =
           (hasImg
-            ? '<a href="' + safeUrl + '" target="_blank" rel="noopener"><img class="p-img" src="' + imgUrl + '" alt="' + escHtml(p.name) + '"/></a>'
+            ? '<a href="' + safeUrl + '" target="_blank" rel="noopener"><img class="p-img" src="' + imgUrl + '" alt="' + escHtml(p.full_name || p.name) + '"/></a>'
             : '') +
           '<div class="line">' + escHtml(p.brand_line || "Samsonite") + '</div>' +
           '<a class="title" href="' + safeUrl + '" target="_blank" rel="noopener">' + escHtml(collectionTitle) + '</a>' +
           (variantSubtitle ? '<div class="subtitle">' + escHtml(variantSubtitle) + '</div>' : '') +
           '<div class="stock">' + (p.in_stock !== false ? "In Stock" : "Out of Stock") + '</div>' +
-          '<div class="mrp-label">MRP (Maximum Retail Price)</div>' +
+          (rawPrice > 0 ? '<div class="mrp-label">MRP (Maximum Retail Price)</div>' : '') +
           '<div class="price">' + priceFormatted + '</div>' +
-          '<div class="tax-note">Incl of all taxes</div>' +
+          (rawPrice > 0 ? '<div class="tax-note">Incl of all taxes</div>' : '') +
           '<hr class="card-hr" />' +
-          '<div class="attr-label">Colour: <strong class="col-val">' + escHtml(activeColor) + '</strong></div>' +
-          '<div class="swatches"></div>' +
+          (activeColor
+            ? '<div class="attr-label">Colour: <strong class="col-val">' + escHtml(activeColor) + '</strong></div><div class="swatches"></div>'
+            : '') +
           '<div class="attr-label">Size:</div>' +
           '<div class="sizes"></div>' +
           (p.personalisation_available
@@ -1090,19 +1149,21 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         const swBox = card.querySelector(".swatches");
         const colVal = card.querySelector(".col-val");
-        colors.slice(0, 6).forEach(function(c, i) {
-          const sw = document.createElement("button");
-          sw.type = "button";
-          sw.className = "swatch" + (i === 0 ? " active" : "");
-          sw.title = c;
-          sw.style.backgroundColor = colorToHex(c);
-          sw.onclick = function() {
-            swBox.querySelectorAll(".swatch").forEach(function(x) { x.classList.remove("active"); });
-            sw.classList.add("active");
-            colVal.textContent = c;
-          };
-          swBox.appendChild(sw);
-        });
+        if (swBox && colVal) {
+          colors.slice(0, 6).forEach(function(c, i) {
+            const sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "swatch" + (i === 0 ? " active" : "");
+            sw.title = c;
+            sw.style.backgroundColor = colorToHex(c);
+            sw.onclick = function() {
+              swBox.querySelectorAll(".swatch").forEach(function(x) { x.classList.remove("active"); });
+              sw.classList.add("active");
+              colVal.textContent = c;
+            };
+            swBox.appendChild(sw);
+          });
+        }
 
         const szBox = card.querySelector(".sizes");
         sizes.slice(0, 3).forEach(function(s, i) {
@@ -1122,10 +1183,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         card.querySelector(".add-btn").onclick = function() {
           const sz = selectedSizes[rawSku] || "";
-          send("Add " + (p.name || rawSku) + " (" + rawSku + ")" + (sz ? " size " + sz : "") + " to cart");
+          send("Add " + (p.full_name || p.name || rawSku) + " (" + rawSku + ")" + (sz ? " size " + sz : "") + " to cart");
         };
         card.querySelector(".cmp-btn").onclick = function() {
-          send("Compare " + (p.name || rawSku) + " details and warranty");
+          send("Compare " + (p.full_name || p.name || rawSku) + " details and warranty");
         };
 
         grid.appendChild(card);
@@ -1163,12 +1224,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           return;
         }
 
-        const cleanedReply = String(data.reply || "No response received.")
-          .split("**").join("")
-          .replace(/https?:\/\/\S+/g, "")
-          .replace(/\(\s*\)/g, "")
-          .trim();
-        pendingBubble.textContent = cleanedReply;
+        pendingBubble.textContent = cleanDisplayText(data.reply || "No response received.");
         renderCards(data.products || []);
         currentCart = Array.isArray(data.cart) ? data.cart : [];
         promoNote = data.promo_note || "";
@@ -1305,7 +1361,7 @@ async def chat_endpoint(req: ChatRequest):
                 products = [_serialize_product(x) for x in LAST_RESULTS.get(req.session_id, [])]
                 summary = _cart_summary(req.session_id)
                 if products:
-                    names = ", ".join(p.get("name", "Item") for p in products[:3])
+                    names = ", ".join(p.get("full_name", p.get("name", "Item")) for p in products[:3])
                     return {
                         "reply": f"Our AI assistant is temporarily busy, but here are matching Samsonite India options: {names}.",
                         "products": products,
@@ -1314,7 +1370,7 @@ async def chat_endpoint(req: ChatRequest):
                     }
             raise last_err
 
-        reply = (resp.text or "").strip()
+        reply = _clean_reply_text(resp.text)
         raw_products = [_serialize_product(x) for x in LAST_RESULTS.get(req.session_id, [])]
         filtered_products = _filter_products_to_reply(reply, raw_products)
         summary = _cart_summary(req.session_id)
