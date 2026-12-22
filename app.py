@@ -786,7 +786,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .chip-btn:hover { background: #111; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
     .card { background: #fff; border: 1px solid #e5e5e5; padding: 16px; display: flex; flex-direction: column; gap: 6px; font-family: "Helvetica Neue", Arial, sans-serif; }
-    .card img { width: 100%; height: 180px; object-fit: contain; background: #fff; margin-bottom: 6px; }
+    .card img { width: 100%; height: 140px; object-fit: contain; background: #fff; margin-bottom: 6px; }
     .line { font-size: 12px; color: #222; font-weight: 500; }
     .title { font-size: 20px; font-weight: 800; color: #000; text-decoration: none; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.15; }
     .subtitle { font-size: 12px; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
