@@ -54,6 +54,10 @@ def _clean_price(val) -> int:
         return 0
 
 
+def _strip_ss(s: str) -> str:
+    return re.sub(r"^ss-", "", (s or "").strip().lower())
+
+
 def _normalize_product_record(raw: dict) -> dict:
     """Normalize a scraped product record so names, prices, SKUs, and specs never fall back to 'Service & Warranty'."""
     url = str(raw.get("url") or "").strip()
@@ -62,17 +66,21 @@ def _normalize_product_record(raw: dict) -> dict:
 
     slug_name = ""
     if url:
-        slug = url.rstrip("/").split("/")[-1].replace(".html", "")
-        slug = re.sub(r"^ss-[a-z0-9-]+$", "", slug, flags=re.I)
-        if not slug and "/samsonite/" in url:
-            parts = [
-                p for p in url.split("/")
-                if p and not p.startswith("ss-") and p not in ("https:", "", "www.samsonite.in", "samsonite")
-            ]
-            if parts:
-                slug_name = parts[-1].replace("-", " ").title()
-        elif slug:
-            slug_name = slug.replace("-", " ").title()
+        m_col = re.search(r"/samsonite/[^/]+/([^/]+)/ss-", url, flags=re.I)
+        if m_col:
+            slug_name = m_col.group(1).replace("-", " ").title()
+        else:
+            slug = url.rstrip("/").split("/")[-1].replace(".html", "")
+            slug = re.sub(r"^ss-[a-z0-9-]+$", "", slug, flags=re.I)
+            if not slug and "/samsonite/" in url:
+                parts = [
+                    p for p in url.split("/")
+                    if p and not p.startswith("ss-") and p not in ("https:", "", "www.samsonite.in", "samsonite")
+                ]
+                if parts:
+                    slug_name = parts[-1].replace("-", " ").title()
+            elif slug:
+                slug_name = slug.replace("-", " ").title()
 
     raw_name = _clean_text(str(raw.get("name") or ""))
     bad_names = {"service & warranty", "warranty", "specifications", "features", "samsonite", ""}
@@ -83,7 +91,6 @@ def _normalize_product_record(raw: dict) -> dict:
 
     price = _clean_price(raw.get("price_inr"))
     mrp = _clean_price(raw.get("mrp_inr"))
-    # Guard against unverified 45000 fallback when MRP and price are otherwise missing
     if price == 45000 and not mrp and not raw.get("specs"):
         price = 0
     if mrp and price and mrp < price:
@@ -107,7 +114,6 @@ def _normalize_product_record(raw: dict) -> dict:
 
     sizes_raw = raw.get("sizes_available")
     sizes = [str(s).strip() for s in sizes_raw if str(s).strip()] if isinstance(sizes_raw, list) else []
-    # Avoid bogus 55 cm tag on 28/79 large spinners unless explicitly present
     if any(k in name.lower() for k in ("28", "79", "large")) and "55 cm" in [s.lower() for s in sizes]:
         sizes = [s for s in sizes if s.lower() != "55 cm"]
 
@@ -312,30 +318,30 @@ def _query_embedding(text: str) -> list[float]:
 
 
 def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
-    """SKU-first card matching so rendered cards match the SKUs/models explicitly recommended in reply."""
+    """SKU-first card matching (supports optional `ss-` prefix) so rendered cards match the reply."""
     if not reply:
         return []
     low_reply = reply.lower()
     matched = []
     seen_keys = set()
 
-    # 1. Explicit SKU codes mentioned in reply (e.g., 156626-1633)
-    sku_codes = re.findall(r"\b\d{5,8}[-_][A-Z0-9]+\b", reply, flags=re.I)
+    # 1. Explicit SKU codes mentioned in reply (e.g., ss-156626-1633 or 156626-1633)
+    sku_codes = re.findall(r"\b(?:ss-)?\d{5,8}[-_][A-Z0-9]+\b", reply, flags=re.I)
     by_sku = {}
     for p in products or []:
         for k in (p.get("sku"), p.get("sku_official")):
             if k:
-                by_sku[str(k).strip().lower()] = p
+                by_sku[_strip_ss(str(k))] = p
 
     for code in sku_codes:
-        k = code.strip().lower()
+        k = _strip_ss(code)
         p = by_sku.get(k)
         if not p:
             found = _find_product(code)
             if found:
                 p = _serialize_product(found)
         if p:
-            dedup = (p.get("sku_official") or p.get("sku") or p.get("name") or "").lower()
+            dedup = _strip_ss(str(p.get("sku_official") or p.get("sku") or p.get("name") or ""))
             if dedup and dedup not in seen_keys:
                 seen_keys.add(dedup)
                 matched.append(p)
@@ -357,7 +363,7 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
         ]
         model_hits = [tok for tok in tokens if tok in low_reply and not tok.isdigit()]
         if (name_low and len(name_low) > 5 and name_low in low_reply) or len(model_hits) >= 1:
-            dedup = (p.get("sku_official") or p.get("sku") or name_low).lower()
+            dedup = _strip_ss(str(p.get("sku_official") or p.get("sku") or name_low))
             if dedup not in seen_keys:
                 seen_keys.add(dedup)
                 matched.append(p)
@@ -396,10 +402,11 @@ def _serialize_product(x: dict) -> dict:
 
 def _find_product(sku_or_name: str) -> Optional[dict]:
     key = (sku_or_name or "").strip().lower()
+    key_norm = _strip_ss(key)
     if not key:
         return None
     for p in CATALOG:
-        if key in {str(p.get("sku", "")).lower(), str(p.get("sku_official", "")).lower()}:
+        if key_norm in {_strip_ss(str(p.get("sku", ""))), _strip_ss(str(p.get("sku_official", "")))}:
             return p
     for p in CATALOG:
         if key in str(p.get("name", "")).lower():
@@ -583,12 +590,12 @@ def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) ->
 
 def update_cart_qty(session_id: str, sku: str, quantity: int, size: str = "") -> dict:
     cart = CARTS.setdefault(session_id, [])
-    key_q = (sku or "").strip().lower()
+    key_q = _strip_ss(sku)
     kept = []
     updated = False
     for item in cart:
         matches = (
-            str(item.get("sku", "")).lower() == key_q
+            _strip_ss(str(item.get("sku", ""))) == key_q
             and (not size or str(item.get("size", "")).lower() == size.lower())
         )
         if matches:
@@ -750,7 +757,7 @@ def get_chat(session_id: str):
     return SESSIONS[session_id]
 
 
-HTML_PAGE = """<!DOCTYPE html>
+HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -778,16 +785,28 @@ HTML_PAGE = """<!DOCTYPE html>
     .chip-btn { background: #fff; border: 1px solid #111; padding: 6px 12px; font-size: 12px; cursor: pointer; }
     .chip-btn:hover { background: #111; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
-    .card { background: #fff; border: 1px solid #e5e5e5; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .card img { width: 100%; height: 175px; object-fit: contain; background: #fff; }
-    .img-placeholder { width: 100%; height: 175px; display: flex; align-items: center; justify-content: center; background: #f8f8f8; color: #777; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px dashed #e0e0e0; }
-    .stock { font-size: 11px; color: #0f766e; font-weight: 600; }
-    .line { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.06em; }
-    .title { font-size: 14px; font-weight: 700; color: #111; text-decoration: none; }
-    .price { font-size: 15px; font-weight: 700; }
-    .sizes { display: flex; flex-wrap: wrap; gap: 6px; }
-    .size-chip { border: 1px solid #ccc; background: #fff; padding: 4px 8px; font-size: 11px; cursor: pointer; }
-    .size-chip.active { border-color: #111; background: #111; color: #fff; }
+    .card { background: #fff; border: 1px solid #e5e5e5; padding: 16px; display: flex; flex-direction: column; gap: 6px; font-family: "Helvetica Neue", Arial, sans-serif; }
+    .card img { width: 100%; height: 180px; object-fit: contain; background: #fff; margin-bottom: 6px; }
+    .line { font-size: 12px; color: #222; font-weight: 500; }
+    .title { font-size: 20px; font-weight: 800; color: #000; text-decoration: none; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.15; }
+    .subtitle { font-size: 12px; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .stock { font-size: 12px; color: #059669; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #059669; display: inline-block; }
+    .mrp-label { font-size: 11px; color: #333; margin-top: 2px; }
+    .price { font-size: 20px; font-weight: 800; color: #000; }
+    .tax-note { font-size: 11px; color: #555; font-style: italic; }
+    .card-hr { border: none; border-top: 1px solid #e0e0e0; margin: 8px 0; }
+    .attr-label { font-size: 12px; color: #222; margin-bottom: 4px; }
+    .attr-label strong { text-transform: uppercase; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #ccc; cursor: pointer; padding: 2px; background-clip: content-box; }
+    .swatch.active { border: 2px solid #000; }
+    .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .size-chip { border: 1px solid #d4d4d4; background: #fff; padding: 6px 4px; font-size: 11px; cursor: pointer; text-align: center; line-height: 1.3; }
+    .size-chip strong { display: block; font-size: 11px; color: #111; }
+    .size-chip.active { border: 2px solid #000; background: #fff; color: #000; }
+    .pers-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #111; text-decoration: underline; margin-top: 4px; }
+    .pers-abc { border: 1.5px solid #000; padding: 2px 5px; font-size: 10px; font-weight: 800; text-decoration: none; display: inline-block; }
     .specs { font-size: 12px; color: #333; line-height: 1.45; border-top: 1px solid #efefef; padding-top: 8px; }
     .card-actions { display: flex; gap: 8px; margin-top: auto; }
     .add-btn { flex: 1; background: #111; color: #fff; border: none; padding: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
@@ -975,6 +994,36 @@ HTML_PAGE = """<!DOCTYPE html>
       return div;
     }
 
+    function colorToHex(name) {
+      const n = String(name || "").toLowerCase();
+      if (n.includes("brown") || n.includes("espresso") || n.includes("walnut")) return "#2b1d17";
+      if (n.includes("black") || n.includes("noir") || n.includes("graphite")) return "#18181b";
+      if (n.includes("navy") || n.includes("blue")) return "#1e3a5f";
+      if (n.includes("grey") || n.includes("gray") || n.includes("silver") || n.includes("titanium")) return "#6b7280";
+      if (n.includes("green") || n.includes("olive") || n.includes("khaki")) return "#3f4f3c";
+      if (n.includes("red") || n.includes("maroon") || n.includes("burgundy")) return "#7f1d1d";
+      if (n.includes("ivory") || n.includes("white") || n.includes("cream") || n.includes("beige")) return "#e7e5e4";
+      return "#374151";
+    }
+
+    function splitTitleSubtitle(fullName) {
+      const clean = String(fullName || "Samsonite Product").trim();
+      const m = clean.match(/^(.*?)\s+((?:spinner|exp|cabin|large|medium|small|\d{2}\/\d{2}|\d{2}\s*cm).*)$/i);
+      if (m && m[1].trim().length >= 3) {
+        return { main: m[1].trim(), sub: m[2].trim() };
+      }
+      return { main: clean, sub: "" };
+    }
+
+    function formatSizeLabel(s) {
+      const txt = String(s || "").trim();
+      const low = txt.toLowerCase();
+      if (low.includes("55")) return { label: "Small", cm: "55 cm" };
+      if (low.includes("68")) return { label: "Medium", cm: "68 cm" };
+      if (low.includes("79")) return { label: "Large", cm: "79 cm" };
+      return { label: txt, cm: "" };
+    }
+
     function renderCards(products) {
       if (!Array.isArray(products) || !products.length) return;
       const grid = document.createElement("div");
@@ -984,21 +1033,18 @@ HTML_PAGE = """<!DOCTYPE html>
         const specs = (p.specs && typeof p.specs === "object") ? p.specs : {};
         const rawSku = String(p.sku || p.sku_official || ("item_" + idx));
         const skuCode = String(p.sku_official || p.sku || "");
-        const sizes = Array.isArray(p.sizes_available) ? p.sizes_available : [];
+        const sizes = Array.isArray(p.sizes_available) && p.sizes_available.length
+          ? p.sizes_available
+          : ["55 cm", "68 cm", "79 cm"];
+        const colors = Array.isArray(p.colors_available) && p.colors_available.length
+          ? p.colors_available
+          : (p.color ? [p.color] : ["Black"]);
+        const activeColor = colors[0] || "";
         const rawPrice = Number(p.price_inr || 0);
-        const mrp = Number(p.mrp_inr || 0);
-        const priceLabel = rawPrice > 0 ? ("Rs. " + rawPrice.toLocaleString("en-IN")) : "Check site for price";
-        const mrpLabel = (mrp > rawPrice && rawPrice > 0)
-          ? (" <span style='font-size:12px;color:#777;text-decoration:line-through;'>Rs. " + mrp.toLocaleString("en-IN") + "</span>")
-          : "";
-        const colorList = Array.isArray(p.colors_available) && p.colors_available.length
-          ? p.colors_available.join(", ")
-          : ((p.color && String(p.color).trim().length > 1) ? String(p.color).trim() : (specs.colour || specs.color || ""));
-        const material = p.material || specs.material || "";
-        const dimension = p.size_cm || specs.dimension || specs.dimensions || "";
-        const volume = p.volume || specs.volume || "";
-        const weight = p.weight || specs.weight || "";
-        const warranty = p.warranty || specs.warranty || "";
+        const priceFormatted = rawPrice > 0
+          ? "₹" + rawPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          : "Check site for price";
+        const { main, sub } = splitTitleSubtitle(p.name);
         const hasImg = Boolean(p.image && String(p.image).startsWith("http"));
         const imgUrl = hasImg ? ("/img?url=" + encodeURIComponent(p.image)) : "";
         const safeUrl = (p.url && String(p.url).startsWith("http")) ? escHtml(p.url) : "#";
@@ -1006,22 +1052,27 @@ HTML_PAGE = """<!DOCTYPE html>
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML =
-          '<div class="stock">' + (p.in_stock !== false ? "In Stock" : "Out of Stock") + '</div>' +
           (hasImg
             ? '<a href="' + safeUrl + '" target="_blank" rel="noopener"><img class="p-img" src="' + imgUrl + '" alt="' + escHtml(p.name) + '"/></a>'
             : '') +
-          '<div class="line">' + escHtml(p.brand_line || "Samsonite") + (p.category ? " · " + escHtml(p.category) : "") + '</div>' +
-          '<a class="title" href="' + safeUrl + '" target="_blank" rel="noopener">' + escHtml(p.name) + '</a>' +
-          '<div class="price">' + priceLabel + mrpLabel + (p.discount_pct ? (' <span style="font-size:12px; color:#0f766e;">(' + escHtml(p.discount_pct) + '% off)</span>') : '') + '</div>' +
+          '<div class="line">' + escHtml(p.brand_line || "Samsonite") + '</div>' +
+          '<a class="title" href="' + safeUrl + '" target="_blank" rel="noopener">' + escHtml(main) + '</a>' +
+          (sub ? '<div class="subtitle">' + escHtml(sub) + '</div>' : '') +
+          '<div class="stock">' + (p.in_stock !== false ? "In Stock" : "Out of Stock") + '</div>' +
+          '<div class="mrp-label">MRP (Maximum Retail Price)</div>' +
+          '<div class="price">' + priceFormatted + '</div>' +
+          '<div class="tax-note">Incl of all taxes</div>' +
+          '<hr class="card-hr" />' +
+          '<div class="attr-label">Colour: <strong class="col-val">' + escHtml(activeColor) + '</strong></div>' +
+          '<div class="swatches"></div>' +
+          '<div class="attr-label">Size:</div>' +
           '<div class="sizes"></div>' +
+          (p.personalisation_available
+            ? '<a class="pers-badge" href="' + safeUrl + '" target="_blank" rel="noopener"><span class="pers-abc">ABC</span> PERSONALISE THIS PRODUCT</a>'
+            : '') +
           '<div class="specs">' +
-            (skuCode ? '<strong>SKU:</strong> ' + escHtml(skuCode) + '<br/>' : '') +
-            '<strong>Colour:</strong> ' + escHtml(colorList || "Not listed") + '<br/>' +
-            (material ? '<strong>Material:</strong> ' + escHtml(material) + '<br/>' : '') +
-            (dimension ? '<strong>Dimension:</strong> ' + escHtml(dimension) + '<br/>' : '') +
-            (volume ? '<strong>Volume:</strong> ' + escHtml(volume) + '<br/>' : '') +
-            (weight ? '<strong>Weight:</strong> ' + escHtml(weight) + '<br/>' : '') +
-            (warranty ? '<strong>Warranty:</strong> ' + escHtml(warranty) : '') +
+            (skuCode ? '<strong>SKU:</strong> ' + escHtml(skuCode) : '') +
+            (p.warranty ? ' · <strong>Warranty:</strong> ' + escHtml(p.warranty) : '') +
           '</div>' +
           '<div class="card-actions">' +
             '<button type="button" class="add-btn">Add to Cart</button>' +
@@ -1037,17 +1088,34 @@ HTML_PAGE = """<!DOCTYPE html>
           });
         }
 
+        const swBox = card.querySelector(".swatches");
+        const colVal = card.querySelector(".col-val");
+        colors.slice(0, 6).forEach(function(c, i) {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "swatch" + (i === 0 ? " active" : "");
+          sw.title = c;
+          sw.style.backgroundColor = colorToHex(c);
+          sw.onclick = function() {
+            swBox.querySelectorAll(".swatch").forEach(function(x) { x.classList.remove("active"); });
+            sw.classList.add("active");
+            colVal.textContent = c;
+          };
+          swBox.appendChild(sw);
+        });
+
         const szBox = card.querySelector(".sizes");
-        sizes.forEach(function(s, i) {
+        sizes.slice(0, 3).forEach(function(s, i) {
+          const fmt = formatSizeLabel(s);
           const b = document.createElement("button");
           b.type = "button";
           b.className = "size-chip" + (i === 0 ? " active" : "");
-          b.textContent = String(s);
-          if (i === 0) selectedSizes[rawSku] = String(s);
+          b.innerHTML = '<strong>' + escHtml(fmt.label) + '</strong>' + (fmt.cm ? escHtml(fmt.cm) : '');
+          if (i === 0) selectedSizes[rawSku] = fmt.cm || fmt.label;
           b.onclick = function() {
             szBox.querySelectorAll(".size-chip").forEach(function(x) { x.classList.remove("active"); });
             b.classList.add("active");
-            selectedSizes[rawSku] = String(s);
+            selectedSizes[rawSku] = fmt.cm || fmt.label;
           };
           szBox.appendChild(b);
         });
