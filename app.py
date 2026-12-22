@@ -40,7 +40,7 @@ def _load_catalog() -> list[dict]:
 
 
 def _load_vectors() -> dict[str, list[float]]:
-    """Optional precomputed embeddings (e.g., catalog_hf_embeddings.json) for lightweight cosine scoring."""
+    """Optional precomputed embeddings for lightweight cosine scoring."""
     for path in (os.environ.get("EMBEDDINGS_FILE", "catalog_hf_embeddings.json"),):
         if path and os.path.exists(path):
             try:
@@ -59,11 +59,11 @@ VECTOR_INDEX: dict[str, list[float]] = _load_vectors()
 SITE_INFO_FILE = os.environ.get("SITE_INFO_FILE", "site_info.json")
 STORE_INFO: dict = {
     "official_website": "https://www.samsonite.in/",
-    "fake_website_alert": "www.samsonite.in is the only official Samsonite website in India.",
-    "shipping": "Free shipping on eligible orders (*T&C apply); standard delivery within 5 working days.",
-    "returns_and_exchanges": "7-day domestic return policy for unused items in original packaging with invoice. No direct online exchanges.",
-    "refunds": "Online-paid refunds typically take 10-15 working days after warehouse receipt.",
-    "warranty": "Official Samsonite warranty applies by collection.",
+    "fake_website_alert": "ALERT: www.samsonite.in is the only official Samsonite website in India.",
+    "shipping": "Free shipping on eligible orders (*T&C apply). Standard delivery is typically within 5 working days after confirmation.",
+    "returns_and_exchanges": "7-day domestic return policy for unused/damaged items in original packaging with tags, invoice, and guarantee card. Direct exchanges are not supported for online orders; place a new order after return approval.",
+    "refunds": "Online-paid refunds typically take 10-15 working days after warehouse receipt and quality check.",
+    "warranty": "Official Samsonite warranty applies by collection (including global/limited warranty and WeCare terms on eligible lines).",
     "promo_terms": {"cart_threshold_inr": 15000, "summary": "Excludes already-discounted items; cannot be clubbed with other vouchers."},
     "support": {
         "phone": "+91 9370954059",
@@ -95,7 +95,6 @@ ALLOWED_IMG_HOSTS = (
     "cloudfront.net",
 )
 
-# Narrow pre-filter only for obvious prompt-injection / non-shopping trivia
 HARD_OFFTOPIC_RE = re.compile(
     r"^\s*(write\s+(a\s+)?(python|sql|js|html)\s+(code|script)|solve\s+this\s+equation|who\s+is\s+the\s+prime\s+minister|capital\s+of\s+\w+)\b",
     re.I,
@@ -142,13 +141,25 @@ def _norm_cat(cat: Optional[str]) -> Optional[str]:
     c = cat.strip().lower()
     if any(k in c for k in ("back", "laptop", "office bag", "work")):
         return "backpack"
-    if any(k in c for k in ("duff", "bag", "tote", "crossbody")):
+    if any(k in c for k in ("duff", "bag", "tote", "crossbody", "weekender")):
         return "duffle"
     if any(k in c for k in ("acc", "tag", "sleeve", "pouch", "organizer")):
         return "accessories"
     if any(k in c for k in ("lug", "spinner", "trunk", "cabin", "check-in", "checkin", "suitcase")):
         return "luggage"
     return c
+
+
+def _parse_budget_from_query(text: str) -> Optional[int]:
+    """Extract Indian budget hints like 'under 18k', 'below Rs 15,000', 'max 20000'."""
+    low = (text or "").lower()
+    m_k = re.search(r"(?:under|below|within|max|upto|up\s*to)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*k\b", low)
+    if m_k:
+        return int(float(m_k.group(1)) * 1000)
+    m_num = re.search(r"(?:under|below|within|max|upto|up\s*to)\s*(?:rs\.?|inr|₹)?\s*([\d,]{3,7})\b", low)
+    if m_num:
+        return _clean_price(m_num.group(1))
+    return None
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -171,40 +182,39 @@ def _query_embedding(text: str) -> list[float]:
         return []
 
 
-
 def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
     """Keep only product cards referenced in the assistant's reply when possible."""
     if not products or not reply:
         return products
     low_reply = reply.lower()
-    # Extract candidate collection/model tokens from reply
     matched = []
     seen_keys = set()
+    stop_words = {
+        "spinner", "exp", "with", "from", "samsonite", "hardside", "softside",
+        "large", "medium", "small", "bag", "bags", "luggage", "set", "inch", "cm"
+    }
     for p in products:
         name = str(p.get("name") or "").strip()
         sku = str(p.get("sku") or "").strip().lower()
         sku_off = str(p.get("sku_official") or "").strip().lower()
         name_low = name.lower()
-        # Check exact SKU or significant words from product name (e.g. "ozlo", "straren", "virtuosa", "roadseeker", "minter")
         tokens = [
-            tok for tok in name_low.replace("/", " ").replace("-", " ").split()
-            if len(tok) >= 4 and tok not in {"spinner", "exp", "with", "from", "samsonite", "hardside", "softside", "large", "medium", "small"}
+            tok for tok in re.split(r"[^a-z0-9]+", name_low)
+            if len(tok) >= 3 and tok not in stop_words
         ]
-        hit = False
-        if sku and sku in low_reply:
-            hit = True
-        elif sku_off and sku_off in low_reply:
-            hit = True
-        elif name_low and name_low in low_reply:
-            hit = True
-        elif any(tok in low_reply for tok in tokens[:2]):
-            hit = True
+        hit = (
+            (sku and sku in low_reply)
+            or (sku_off and sku_off in low_reply)
+            or (name_low and name_low in low_reply)
+            or any(tok in low_reply for tok in tokens[:2])
+        )
         if hit:
             dedup = sku_off or sku or name_low
             if dedup not in seen_keys:
                 seen_keys.add(dedup)
                 matched.append(p)
     return matched if matched else products
+
 
 def _serialize_product(x: dict) -> dict:
     return {
@@ -261,21 +271,24 @@ def search_products(
     st = _state(session_id)
     q = (query or "").strip().lower()
     cat = _norm_cat(category)
-    col = (color or st.get("preferred_color") or "").strip().lower() if color is not None or q else ""
+    parsed_budget = _parse_budget_from_query(q)
+    effective_max = max_price_inr if max_price_inr is not None else (parsed_budget if parsed_budget is not None else st.get("max_price_inr"))
+    if max_price_inr is not None:
+        st["max_price_inr"] = max_price_inr
+    elif parsed_budget is not None:
+        st["max_price_inr"] = parsed_budget
+
+    col = (color or "").strip().lower()
     if color:
         st["preferred_color"] = color.strip()
     sz = (size_query or "").strip().lower()
     if size_query:
         st["preferred_size"] = size_query.strip()
-    effective_max = max_price_inr if max_price_inr is not None else st.get("max_price_inr")
-    if max_price_inr is not None:
-        st["max_price_inr"] = max_price_inr
 
     shell = (shell_preference or "").strip().lower()
     trip = (trip_type or "").strip().lower()
     q_vec = _query_embedding(f"{q} {cat or ''} {shell} {trip} {sz}".strip())
 
-    # Map trip_type to practical cabin/check-in hints
     trip_hints = {
         "cabin": ("55", "20", "cabin", "carry-on", "backpack"),
         "check-in": ("67", "68", "69", "75", "76", "79", "medium", "large", "exp"),
@@ -285,6 +298,8 @@ def search_products(
 
     scored = []
     near_misses = []
+    q_tokens = [t for t in re.split(r"[^a-z0-9]+", q) if len(t) >= 3]
+
     for p in CATALOG:
         if in_stock_only and not bool(p.get("in_stock", True)):
             continue
@@ -322,6 +337,11 @@ def search_products(
             continue
 
         score = float(fuzz.WRatio(q, hay)) if q else 55.0
+        # Exact token bonus for SKUs and collection names
+        for tok in q_tokens:
+            if tok in hay:
+                score += 6.0
+
         if q_vec:
             vec_key = str(p.get("sku") or p.get("url") or "")
             if vec_key in VECTOR_INDEX:
@@ -339,9 +359,9 @@ def search_products(
         if trip in trip_hints and any(h in hay for h in trip_hints[trip]):
             score += 14.0
         if col:
-            score += 22.0 if col in clean_col.lower() else -8.0
+            score += 24.0 if col in clean_col.lower() else -10.0
         if sz:
-            score += 22.0 if (sz in sizes_blob or sz in hay) else -8.0
+            score += 24.0 if (sz in sizes_blob or sz in hay) else -10.0
 
         scored.append((score, price, int(p.get("discount_pct") or 0), p))
 
@@ -406,7 +426,7 @@ def _cart_summary(session_id: str) -> dict:
         "promo_note": (
             "Cart meets threshold check (verify exclusions on discounted items)."
             if subtotal >= threshold
-            else f"Add ₹{remaining_for_threshold:,} more in non-discounted items to check Rs. {threshold:,} cart-offer eligibility."
+            else f"Add Rs. {remaining_for_threshold:,} more in non-discounted items to check Rs. {threshold:,} cart-offer eligibility."
         ),
     }
 
@@ -535,13 +555,11 @@ def route_support_request(issue_type: str) -> dict:
 
 SYSTEM_INSTRUCTION = (
     "You are the official Samsonite India storefront assistant for https://www.samsonite.in/. "
-    "Understand natural, conversational, abbreviated, or follow-up customer phrasing (e.g., 'cabin bag for IndiGo under 15k', "
-    "'compare the first two', 'do you have that in black', 'change qty to 2', 'is this site real'). "
-    "Use search_products with appropriate slots (category, color, size_query, shell_preference, trip_type, min_price_inr, max_price_inr, sort_by) for shopping queries. "
-    "Use compare_products for comparisons; add_to_cart / update_cart_qty / remove_from_cart / clear_cart for bag changes; "
-    "get_store_info for policies/promos/fraud alerts; and route_support_request for order tracking, repairs, warranty claims, or B2B quotes. "
-    "Only recommend specific product names, SKUs, and prices that came from search_products or compare_products results; do not invent or mix in unrelated cards. When results are empty or very broad, ask 1-2 brief clarifying questions (trip length, cabin vs. check-in, budget) and mention the closest alternatives. "
-    "Politely refuse purely non-shopping requests (coding, homework, politics, trivia) in one short sentence and redirect to Samsonite India."
+    "Use search_products for shopping queries, compare_products for comparisons, "
+    "add_to_cart / update_cart_qty / remove_from_cart / clear_cart for bag actions, "
+    "get_store_info for official policies/promos/fraud alerts, and route_support_request for escalations. "
+    "Ground all SKUs, prices, and policy facts in tool results; never invent numbers. "
+    "For off-topic requests (coding, math, trivia, politics), refuse briefly in one sentence and redirect to Samsonite India."
 )
 
 
@@ -561,7 +579,7 @@ def get_chat(session_id: str):
                     get_store_info,
                     route_support_request,
                 ],
-                temperature=0.25,
+                temperature=0.2,
             ),
         )
     return SESSIONS[session_id]
@@ -879,6 +897,7 @@ HTML_PAGE = """<!DOCTYPE html>
 </html>
 """
 
+
 class ChatRequest(BaseModel):
     session_id: str
     message: str
@@ -942,14 +961,14 @@ async def chat_endpoint(req: ChatRequest):
 
         resp = None
         last_err = None
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 resp = chat.send_message(f"[session_id={req.session_id}] {msg}")
                 break
             except Exception as exc:
                 last_err = exc
                 err_txt = str(exc)
-                if "503" in err_txt or "UNAVAILABLE" in err_txt:
+                if any(tok in err_txt for tok in ("429", "500", "502", "503", "504", "UNAVAILABLE", "RESOURCE_EXHAUSTED")):
                     time.sleep(2 * (attempt + 1))
                     continue
                 raise
