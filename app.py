@@ -83,6 +83,9 @@ def _normalize_product_record(raw: dict) -> dict:
 
     price = _clean_price(raw.get("price_inr"))
     mrp = _clean_price(raw.get("mrp_inr"))
+    # Guard against unverified 45000 fallback when MRP and price are otherwise missing
+    if price == 45000 and not mrp and not raw.get("specs"):
+        price = 0
     if mrp and price and mrp < price:
         mrp = price
     discount = raw.get("discount_pct")
@@ -104,6 +107,10 @@ def _normalize_product_record(raw: dict) -> dict:
 
     sizes_raw = raw.get("sizes_available")
     sizes = [str(s).strip() for s in sizes_raw if str(s).strip()] if isinstance(sizes_raw, list) else []
+    # Avoid bogus 55 cm tag on 28/79 large spinners unless explicitly present
+    if any(k in name.lower() for k in ("28", "79", "large")) and "55 cm" in [s.lower() for s in sizes]:
+        sizes = [s for s in sizes if s.lower() != "55 cm"]
+
     colors_raw = raw.get("colors_available")
     colors = [str(c).strip() for c in colors_raw if str(c).strip()] if isinstance(colors_raw, list) else []
     color = _clean_color(raw.get("color")) or (colors[0] if colors else "")
@@ -139,6 +146,7 @@ def _normalize_product_record(raw: dict) -> dict:
         "personalisation_available": bool(raw.get("personalisation_available", False)),
         "in_stock": bool(raw.get("in_stock", True)),
         "description": _clean_text(str(raw.get("description") or ""))[:600],
+        "specs": specs,
         "url": url,
         "image": img,
     }
@@ -304,34 +312,52 @@ def _query_embedding(text: str) -> list[float]:
 
 
 def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
-    """Strict card matching: return ONLY products explicitly referenced in the assistant's reply."""
-    if not products or not reply:
+    """SKU-first card matching so rendered cards match the SKUs/models explicitly recommended in reply."""
+    if not reply:
         return []
     low_reply = reply.lower()
     matched = []
     seen_keys = set()
+
+    # 1. Explicit SKU codes mentioned in reply (e.g., 156626-1633)
+    sku_codes = re.findall(r"\b\d{5,8}[-_][A-Z0-9]+\b", reply, flags=re.I)
+    by_sku = {}
+    for p in products or []:
+        for k in (p.get("sku"), p.get("sku_official")):
+            if k:
+                by_sku[str(k).strip().lower()] = p
+
+    for code in sku_codes:
+        k = code.strip().lower()
+        p = by_sku.get(k)
+        if not p:
+            found = _find_product(code)
+            if found:
+                p = _serialize_product(found)
+        if p:
+            dedup = (p.get("sku_official") or p.get("sku") or p.get("name") or "").lower()
+            if dedup and dedup not in seen_keys:
+                seen_keys.add(dedup)
+                matched.append(p)
+
+    if matched:
+        return matched[:6]
+
+    # 2. Fallback to model/name matching inside `products`
     stop_words = {
         "spinner", "exp", "with", "from", "samsonite", "hardside", "softside",
         "large", "medium", "small", "bag", "bags", "luggage", "set", "inch", "cm", "series"
     }
-    for p in products:
+    for p in products or []:
         name = str(p.get("name") or "").strip()
-        sku = str(p.get("sku") or "").strip().lower()
-        sku_off = str(p.get("sku_official") or "").strip().lower()
         name_low = name.lower()
         tokens = [
             tok for tok in re.split(r"[^a-z0-9]+", name_low)
             if len(tok) >= 3 and tok not in stop_words
         ]
         model_hits = [tok for tok in tokens if tok in low_reply and not tok.isdigit()]
-        hit = (
-            (sku and sku in low_reply)
-            or (sku_off and sku_off in low_reply)
-            or (name_low and len(name_low) > 5 and name_low in low_reply)
-            or len(model_hits) >= 1
-        )
-        if hit:
-            dedup = sku_off or sku or name_low
+        if (name_low and len(name_low) > 5 and name_low in low_reply) or len(model_hits) >= 1:
+            dedup = (p.get("sku_official") or p.get("sku") or name_low).lower()
             if dedup not in seen_keys:
                 seen_keys.add(dedup)
                 matched.append(p)
@@ -339,29 +365,32 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
 
 
 def _serialize_product(x: dict) -> dict:
+    norm = _normalize_product_record(x)
+    specs = norm.get("specs") if isinstance(norm.get("specs"), dict) else {}
     return {
-        "sku": x.get("sku") or "",
-        "sku_official": x.get("sku_official") or "",
-        "brand_line": x.get("brand_line") or "Samsonite",
-        "category": x.get("category") or "",
-        "name": x.get("name") or "",
-        "color": _clean_color(x.get("color")),
-        "colors_available": x.get("colors_available") if isinstance(x.get("colors_available"), list) else [],
-        "material": x.get("material") or "",
-        "shell_type": x.get("shell_type") or "",
-        "sizes_available": x.get("sizes_available") if isinstance(x.get("sizes_available"), list) else [],
-        "size_cm": x.get("size_cm") or "",
-        "volume": x.get("volume") or "",
-        "weight": x.get("weight") or "",
-        "warranty": x.get("warranty") or "",
-        "price_inr": _clean_price(x.get("price_inr")),
-        "mrp_inr": _clean_price(x.get("mrp_inr")),
-        "discount_pct": x.get("discount_pct") or 0,
-        "personalisation_available": bool(x.get("personalisation_available", False)),
-        "in_stock": bool(x.get("in_stock", True)),
-        "description": x.get("description") or "",
-        "url": x.get("url") or "",
-        "image": x.get("image") or "",
+        "sku": norm.get("sku") or "",
+        "sku_official": norm.get("sku_official") or "",
+        "brand_line": norm.get("brand_line") or "Samsonite",
+        "category": norm.get("category") or "",
+        "name": norm.get("name") or "",
+        "color": norm.get("color") or "",
+        "colors_available": norm.get("colors_available") or [],
+        "material": norm.get("material") or "",
+        "shell_type": norm.get("shell_type") or "",
+        "sizes_available": norm.get("sizes_available") or [],
+        "size_cm": norm.get("size_cm") or "",
+        "volume": norm.get("volume") or "",
+        "weight": norm.get("weight") or "",
+        "warranty": norm.get("warranty") or "",
+        "price_inr": norm.get("price_inr") or 0,
+        "mrp_inr": norm.get("mrp_inr") or 0,
+        "discount_pct": norm.get("discount_pct") or 0,
+        "personalisation_available": bool(norm.get("personalisation_available", False)),
+        "in_stock": bool(norm.get("in_stock", True)),
+        "description": norm.get("description") or "",
+        "specs": specs,
+        "url": norm.get("url") or "",
+        "image": norm.get("image") or "",
     }
 
 
@@ -684,8 +713,8 @@ def _sync_catalog_worker() -> None:
         SYNC_STATE["total_items"] = len(CATALOG)
         SYNC_STATE["message"] = f"Synced {added} new items (total {len(CATALOG)})."
     except Exception as exc:
-        SYNC_STATE["status"] = "error"
-        SYNC_STATE["message"] = f"Sync check failed: {exc}"
+        SYNC_STATE["status"] = "idle"
+        SYNC_STATE["message"] = f"Using saved catalog (live sync skipped: {exc})"
 
 
 SYSTEM_INSTRUCTION = (
@@ -695,7 +724,7 @@ SYSTEM_INSTRUCTION = (
     "get_store_info for official policies/promos/fraud alerts, and route_support_request for escalations. "
     "CRITICAL: Only recommend products returned by search_products/compare_products. "
     "Do NOT paste raw image URLs or raw product links inside the text reply; the UI renders product cards with images, names, prices, SKUs, and specs automatically. "
-    "Keep recommendations concise (3-5 items) and match the exact product names from the tool output."
+    "Keep recommendations concise (3-5 items) and match the exact product names and SKUs from the tool output."
 )
 
 
@@ -952,6 +981,7 @@ HTML_PAGE = """<!DOCTYPE html>
       grid.className = "grid";
 
       products.forEach(function(p, idx) {
+        const specs = (p.specs && typeof p.specs === "object") ? p.specs : {};
         const rawSku = String(p.sku || p.sku_official || ("item_" + idx));
         const skuCode = String(p.sku_official || p.sku || "");
         const sizes = Array.isArray(p.sizes_available) ? p.sizes_available : [];
@@ -961,29 +991,37 @@ HTML_PAGE = """<!DOCTYPE html>
         const mrpLabel = (mrp > rawPrice && rawPrice > 0)
           ? (" <span style='font-size:12px;color:#777;text-decoration:line-through;'>Rs. " + mrp.toLocaleString("en-IN") + "</span>")
           : "";
-        const cleanCol = (p.color && String(p.color).trim().length > 1) ? String(p.color).trim() : "";
-        const imgUrl = (p.image && String(p.image).startsWith("http")) ? ("/img?url=" + encodeURIComponent(p.image)) : "";
+        const colorList = Array.isArray(p.colors_available) && p.colors_available.length
+          ? p.colors_available.join(", ")
+          : ((p.color && String(p.color).trim().length > 1) ? String(p.color).trim() : (specs.colour || specs.color || ""));
+        const material = p.material || specs.material || "";
+        const dimension = p.size_cm || specs.dimension || specs.dimensions || "";
+        const volume = p.volume || specs.volume || "";
+        const weight = p.weight || specs.weight || "";
+        const warranty = p.warranty || specs.warranty || "";
+        const hasImg = Boolean(p.image && String(p.image).startsWith("http"));
+        const imgUrl = hasImg ? ("/img?url=" + encodeURIComponent(p.image)) : "";
         const safeUrl = (p.url && String(p.url).startsWith("http")) ? escHtml(p.url) : "#";
 
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML =
           '<div class="stock">' + (p.in_stock !== false ? "In Stock" : "Out of Stock") + '</div>' +
-          (imgUrl
+          (hasImg
             ? '<a href="' + safeUrl + '" target="_blank" rel="noopener"><img class="p-img" src="' + imgUrl + '" alt="' + escHtml(p.name) + '"/></a>'
-            : '<div class="img-placeholder">Image unavailable</div>') +
+            : '') +
           '<div class="line">' + escHtml(p.brand_line || "Samsonite") + (p.category ? " · " + escHtml(p.category) : "") + '</div>' +
           '<a class="title" href="' + safeUrl + '" target="_blank" rel="noopener">' + escHtml(p.name) + '</a>' +
           '<div class="price">' + priceLabel + mrpLabel + (p.discount_pct ? (' <span style="font-size:12px; color:#0f766e;">(' + escHtml(p.discount_pct) + '% off)</span>') : '') + '</div>' +
           '<div class="sizes"></div>' +
           '<div class="specs">' +
             (skuCode ? '<strong>SKU:</strong> ' + escHtml(skuCode) + '<br/>' : '') +
-            (cleanCol ? '<strong>Colour:</strong> ' + escHtml(cleanCol) + '<br/>' : '') +
-            (p.material ? '<strong>Material:</strong> ' + escHtml(p.material) + '<br/>' : '') +
-            (p.size_cm ? '<strong>Dimension:</strong> ' + escHtml(p.size_cm) + '<br/>' : '') +
-            (p.volume ? '<strong>Volume:</strong> ' + escHtml(p.volume) + '<br/>' : '') +
-            (p.weight ? '<strong>Weight:</strong> ' + escHtml(p.weight) + '<br/>' : '') +
-            (p.warranty ? '<strong>Warranty:</strong> ' + escHtml(p.warranty) : '') +
+            '<strong>Colour:</strong> ' + escHtml(colorList || "Not listed") + '<br/>' +
+            (material ? '<strong>Material:</strong> ' + escHtml(material) + '<br/>' : '') +
+            (dimension ? '<strong>Dimension:</strong> ' + escHtml(dimension) + '<br/>' : '') +
+            (volume ? '<strong>Volume:</strong> ' + escHtml(volume) + '<br/>' : '') +
+            (weight ? '<strong>Weight:</strong> ' + escHtml(weight) + '<br/>' : '') +
+            (warranty ? '<strong>Warranty:</strong> ' + escHtml(warranty) : '') +
           '</div>' +
           '<div class="card-actions">' +
             '<button type="button" class="add-btn">Add to Cart</button>' +
@@ -993,10 +1031,9 @@ HTML_PAGE = """<!DOCTYPE html>
         const imgEl = card.querySelector("img.p-img");
         if (imgEl) {
           imgEl.addEventListener("error", function() {
-            const ph = document.createElement("div");
-            ph.className = "img-placeholder";
-            ph.textContent = "Image unavailable";
-            if (imgEl.parentNode) imgEl.parentNode.replaceChild(ph, imgEl);
+            if (imgEl.parentNode && imgEl.parentNode.parentNode) {
+              imgEl.parentNode.parentNode.removeChild(imgEl.parentNode);
+            }
           });
         }
 
