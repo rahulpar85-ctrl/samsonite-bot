@@ -380,7 +380,6 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
     matched = []
     seen_keys = set()
 
-    # 1. Explicit SKU codes mentioned in reply (e.g., ss-156626-1633 or XA60001-1633)
     sku_codes = re.findall(r"\b(?:ss-)?[a-z0-9]{2,8}[-_]\d{3,6}\b", reply, flags=re.I)
     by_sku = {}
     for p in products or []:
@@ -404,7 +403,6 @@ def _filter_products_to_reply(reply: str, products: list[dict]) -> list[dict]:
     if matched:
         return matched[:6]
 
-    # 2. Fallback to model/name matching inside `products`
     stop_words = {
         "spinner", "exp", "with", "from", "samsonite", "hardside", "softside",
         "large", "medium", "small", "bag", "bags", "luggage", "set", "inch", "cm", "series"
@@ -642,6 +640,7 @@ def add_to_cart(session_id: str, sku: str, size: str = "", quantity: int = 1) ->
             "size": eff_size,
             "price_inr": _clean_price(prod.get("price_inr")),
             "qty": qty,
+            "url": prod.get("url") or "[https://www.samsonite.in/](https://www.samsonite.in/)",
         })
     return {"status": "added", "item": prod.get("full_name") or prod.get("name") or prod_sku, "size": eff_size, **_cart_summary(session_id)}
 
@@ -933,7 +932,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="modal-actions">
         <button type="button" onclick="send('Clear my bag'); closeBag();">Clear</button>
         <button type="button" onclick="closeBag()">Close</button>
-        <button type="button" class="primary" onclick="closeBag()">Continue Shopping</button>
+        <button type="button" class="primary" id="checkoutBtn" onclick="proceedToCheckout()">Proceed to Payment</button>
       </div>
     </div>
   </div>
@@ -1024,6 +1023,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
           const priceSpan = document.createElement("span");
           priceSpan.textContent = "Rs. " + lineTotal.toLocaleString("en-IN");
 
+          const buyLink = document.createElement("a");
+          buyLink.href = (i.url && String(i.url).startsWith("http")) ? i.url : "https://www.samsonite.in/";
+          buyLink.target = "_blank";
+          buyLink.rel = "noopener";
+          buyLink.className = "mini-btn";
+          buyLink.style.textDecoration = "none";
+          buyLink.style.color = "#111";
+          buyLink.textContent = "Buy";
+
           const remBtn = document.createElement("button");
           remBtn.type = "button";
           remBtn.className = "mini-btn";
@@ -1034,6 +1042,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           });
 
           right.appendChild(priceSpan);
+          right.appendChild(buyLink);
           right.appendChild(remBtn);
           row.appendChild(info);
           row.appendChild(right);
@@ -1050,6 +1059,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     function closeBag() {
       document.getElementById("bagModal").classList.remove("open");
+    }
+
+    function proceedToCheckout() {
+      if (!currentCart.length) {
+        window.open("https://www.samsonite.in/", "_blank", "noopener");
+        return;
+      }
+      currentCart.forEach(function(item) {
+        const target = (item.url && String(item.url).startsWith("http"))
+          ? item.url
+          : "https://www.samsonite.in/";
+        window.open(target, "_blank", "noopener");
+      });
     }
 
     function addMsg(text, role) {
@@ -1090,9 +1112,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       products.forEach(function(p, idx) {
         const rawSku = String(p.sku || p.sku_official || ("item_" + idx));
         const skuCode = String(p.sku_official || p.sku || "");
-        const sizes = Array.isArray(p.sizes_available) && p.sizes_available.length
-          ? p.sizes_available
-          : ["55 cm", "68 cm", "79 cm"];
+        const catBlob = (String(p.category || "") + " " + String(p.name || "") + " " + String(p.collection || "")).toLowerCase();
+        const isNonLuggage = /backpack|accessor|sling|pouch|pillow|sleeve|tag|cover|wallet|toiletry|briefcase|tote|clutch|crossover/.test(catBlob);
+        const sizes = isNonLuggage
+          ? []
+          : (Array.isArray(p.sizes_available) && p.sizes_available.length
+              ? p.sizes_available
+              : ["55 cm", "68 cm", "79 cm"]);
         const colors = Array.isArray(p.colors_available) && p.colors_available.length
           ? p.colors_available
           : (p.color ? [p.color] : []);
@@ -1124,8 +1150,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           (activeColor
             ? '<div class="attr-label">Colour: <strong class="col-val">' + escHtml(activeColor) + '</strong></div><div class="swatches"></div>'
             : '') +
-          '<div class="attr-label">Size:</div>' +
-          '<div class="sizes"></div>' +
+          (sizes.length ? '<div class="attr-label">Size:</div><div class="sizes"></div>' : '') +
           (p.personalisation_available
             ? '<a class="pers-badge" href="' + safeUrl + '" target="_blank" rel="noopener"><span class="pers-abc">ABC</span> PERSONALISE THIS PRODUCT</a>'
             : '') +
@@ -1166,20 +1191,22 @@ HTML_PAGE = r"""<!DOCTYPE html>
         }
 
         const szBox = card.querySelector(".sizes");
-        sizes.slice(0, 3).forEach(function(s, i) {
-          const fmt = formatSizeLabel(s);
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "size-chip" + (i === 0 ? " active" : "");
-          b.innerHTML = '<strong>' + escHtml(fmt.label) + '</strong>' + (fmt.cm ? escHtml(fmt.cm) : '');
-          if (i === 0) selectedSizes[rawSku] = fmt.cm || fmt.label;
-          b.onclick = function() {
-            szBox.querySelectorAll(".size-chip").forEach(function(x) { x.classList.remove("active"); });
-            b.classList.add("active");
-            selectedSizes[rawSku] = fmt.cm || fmt.label;
-          };
-          szBox.appendChild(b);
-        });
+        if (szBox && sizes.length) {
+          sizes.slice(0, 3).forEach(function(s, i) {
+            const fmt = formatSizeLabel(s);
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "size-chip" + (i === 0 ? " active" : "");
+            b.innerHTML = '<strong>' + escHtml(fmt.label) + '</strong>' + (fmt.cm ? escHtml(fmt.cm) : '');
+            if (i === 0) selectedSizes[rawSku] = fmt.cm || fmt.label;
+            b.onclick = function() {
+              szBox.querySelectorAll(".size-chip").forEach(function(x) { x.classList.remove("active"); });
+              b.classList.add("active");
+              selectedSizes[rawSku] = fmt.cm || fmt.label;
+            };
+            szBox.appendChild(b);
+          });
+        }
 
         card.querySelector(".add-btn").onclick = function() {
           const sz = selectedSizes[rawSku] || "";
