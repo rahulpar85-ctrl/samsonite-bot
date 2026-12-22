@@ -1,21 +1,4 @@
 {
-  "official_website": "https://www.samsonite.in/",
-  "fake_website_alert": "ALERT: www.samsonite.in is the only official Samsonite website in India. Beware of fake sites, lookalike domains, and fraudulent payment links.",
-  "shipping": "Free shipping on eligible orders (*T&C apply). Standard delivery is typically within 5 working days after confirmation.",
-  "returns_and_exchanges": "7-day domestic return policy for unused/damaged items in original packaging with tags, invoice, and guarantee card. Direct exchanges are not supported for online orders; place a new order after return approval.",
-  "refunds": "Online-paid refunds typically take 10-15 working days after warehouse receipt and quality check (refunded to the original payment method).",
-  "warranty": "Official Samsonite warranty applies by collection (including global/limited warranty and WeCare terms on eligible lines). Normal wear and tear, airline mishandling, and cosmetic scratches/dents are generally excluded.",
-  "personalisation": "Monogramming/personalisation availability varies by SKU. Check eligibility and return terms on the product page before ordering.",
-  "promo_terms": {
-    "cart_threshold_inr": 15000,
-    "summary": "Promotions (such as cart-threshold discounts above Rs. 15,000) apply only on www.samsonite.in, exclude already-discounted products, cannot be clubbed with other vouchers, and may disallow partial returns."
-  },
-  "support": {
-    "phone": "+91 9370954059",
-    "hours": "Mon-Sun, 10:00 AM - 9:00 PM IST",
-    "email_general": "service@samsonite.com",
-    "email_orders": "ecomservice.in@samsonite.com",
-    "email_corporate": "CorporateSales.India@samsonite.com",
-    "hq_address": "Samsonite South Asia Pvt. Ltd., Gat No. 159 to 163, Gonde, Nashik - 422403, Maharashtra, India"
-  }
+  "official_website": "https://www.samsonite.in",
+  "policies": {}
 }
