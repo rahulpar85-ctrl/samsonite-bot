@@ -1,3 +1,4 @@
+import base64
 import json
 import math
 import os
@@ -790,7 +791,12 @@ SYSTEM_INSTRUCTION = (
     "Always refer to products by their full_name (collection + variant) and exact SKU from the tool output. "
     "If price_inr is 0 or missing, say 'Price on request' instead of guessing a price. "
     "Write in clean plain text: do NOT use backticks around SKUs, markdown asterisks, raw image URLs, or raw product links; "
-    "the UI renders product cards automatically. Keep recommendations concise (3-5 items)."
+    "the UI renders product cards automatically. Keep recommendations concise (3-5 items). "
+    "If the user sends a voice/audio message in ANY language worldwide (e.g., English, French, Spanish, Japanese, Arabic, Mandarin, German, Hindi, etc.), "
+    "automatically detect the language, translate the shopping intent into English keywords when calling search_products or compare_products "
+    "(since the catalog is in English), and reply naturally in the exact same language the user spoke. "
+    "If the user uploads an image of luggage, a backpack, or a bag, identify its category, style, colour, and approximate size, "
+    "call search_products using English keywords, and recommend matching Samsonite India items."
 )
 
 
@@ -870,10 +876,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .card-actions { display: flex; gap: 8px; margin-top: auto; }
     .add-btn { flex: 1; background: #111; color: #fff; border: none; padding: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
     .cmp-btn { background: #fff; color: #111; border: 1px solid #111; padding: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
-    .composer { display: flex; gap: 10px; background: #fff; border: 1px solid #e5e5e5; padding: 12px; }
-    .composer input { flex: 1; border: 1px solid #ccc; padding: 12px; font-size: 14px; }
-    .composer button { background: #111; color: #fff; border: none; padding: 0 24px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+    .composer { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #e5e5e5; padding: 12px; }
+    .composer input[type="text"] { flex: 1; border: 1px solid #ccc; padding: 12px; font-size: 14px; }
+    .composer button[type="submit"] { background: #111; color: #fff; border: none; padding: 12px 24px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
     .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #d4d4d4; background: #fff; color: #111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
+    .icon-btn:hover { background: #f3f3f3; }
+    .mic-btn { background: #22c55e; border-color: #22c55e; color: #111; }
+    .mic-btn:hover { background: #16a34a; border-color: #16a34a; }
+    .mic-btn.recording { background: #dc2626; border-color: #dc2626; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .attach-preview { display: none; align-items: center; gap: 10px; background: #fff; border: 1px solid #e5e5e5; border-bottom: none; padding: 8px 12px; font-size: 12px; }
+    .attach-preview.show { display: flex; }
+    .attach-preview img { width: 44px; height: 44px; object-fit: cover; border: 1px solid #ddd; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 30; align-items: center; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; width: min(460px, 92vw); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; }
@@ -909,7 +924,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   <div class="container">
     <div class="chat-box" id="chatBox">
-      <div class="msg bot">Welcome to Samsonite India. Ask by collection, size (55/68/79 cm), budget, trip type, comparisons, or policies.</div>
+      <div class="msg bot">Welcome to Samsonite India. Type, upload a luggage photo, or tap the green mic to speak in any language.</div>
       <div class="chips-row">
         <button type="button" class="chip-btn" onclick="quickAsk('Show hard side luggage with 8 wheels')">8-wheel hardside luggage</button>
         <button type="button" class="chip-btn" onclick="quickAsk('Recommend cabin luggage under Rs. 18000')">Cabin under Rs. 18k</button>
@@ -917,10 +932,29 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <button type="button" class="chip-btn" onclick="quickAsk('Return, refund, and warranty policy')">Return & warranty</button>
       </div>
     </div>
-    <form class="composer" id="form" action="javascript:void(0);" onsubmit="return false;">
-      <input id="input" type="text" autocomplete="off" placeholder="Ask about collections, sizes (55/68/79 cm), comparisons, offers, or support..." />
-      <button id="sendBtn" type="submit">Send</button>
-    </form>
+    <div>
+      <div class="attach-preview" id="attachPreview">
+        <img id="previewImg" src="" alt="Preview" />
+        <span id="previewName">Image attached</span>
+        <button type="button" class="mini-btn" onclick="clearAttachment()">Remove</button>
+      </div>
+      <form class="composer" id="form" action="javascript:void(0);" onsubmit="return false;">
+        <input id="imgInput" type="file" accept="image/*" style="display:none" />
+        <button type="button" class="icon-btn" id="camBtn" title="Upload or take luggage photo" onclick="document.getElementById('imgInput').click()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
+        <input id="input" type="text" autocomplete="off" placeholder="Type, upload a luggage photo, or tap the mic to speak in any language..." />
+        <button type="button" class="icon-btn mic-btn" id="micBtn" title="Tap to speak in any language" onclick="toggleVoice()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+          </svg>
+        </button>
+        <button id="sendBtn" type="submit">Send</button>
+      </form>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="bagModal" onclick="if(event.target===this) closeBag()">
@@ -945,10 +979,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
     const sendBtn = document.getElementById("sendBtn");
     const syncBtn = document.getElementById("syncBtn");
     const syncStatusEl = document.getElementById("syncStatus");
+    const imgInput = document.getElementById("imgInput");
+    const attachPreview = document.getElementById("attachPreview");
+    const previewImg = document.getElementById("previewImg");
+    const previewName = document.getElementById("previewName");
+    const micBtn = document.getElementById("micBtn");
+
     const selectedSizes = {};
     let currentCart = [];
     let promoNote = "";
     let isSending = false;
+    let pendingImgB64 = null;
+    let pendingImgMime = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
 
     function escHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function(m) {
@@ -965,6 +1009,59 @@ HTML_PAGE = r"""<!DOCTYPE html>
         .replace(/https?:\/\/\S+/g, "")
         .replace(/\(\s*\)/g, "")
         .trim();
+    }
+
+    imgInput.addEventListener("change", function() {
+      const file = imgInput.files && imgInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        const dataUrl = String(reader.result || "");
+        const parts = dataUrl.split(",");
+        pendingImgMime = file.type || "image/jpeg";
+        pendingImgB64 = parts[1] || null;
+        previewImg.src = dataUrl;
+        previewName.textContent = file.name || "Luggage photo";
+        attachPreview.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function clearAttachment() {
+      pendingImgB64 = null;
+      pendingImgMime = null;
+      imgInput.value = "";
+      attachPreview.classList.remove("show");
+    }
+
+    async function toggleVoice() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        micBtn.classList.remove("recording");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+        audioChunks = [];
+        mediaRecorder.ondataavailable = function(e) { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = function() {
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          const blob = new Blob(audioChunks, { type: mime });
+          const reader = new FileReader();
+          reader.onloadend = function() {
+            const b64 = String(reader.result || "").split(",")[1] || null;
+            if (b64) send(inputEl.value.trim(), { audio_b64: b64, audio_mime: mime });
+            inputEl.value = "";
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        micBtn.classList.add("recording");
+      } catch (err) {
+        addMsg("Microphone access denied or unavailable: " + err.message, "bot");
+      }
     }
 
     async function refreshCatalogStatus() {
@@ -1223,20 +1320,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    async function send(text) {
+    async function send(text, media) {
       const cleanText = String(text || "").trim();
-      if (!cleanText || isSending) return;
+      const opts = media || {};
+      const imgB64 = pendingImgB64;
+      const imgMime = pendingImgMime;
+      if ((!cleanText && !imgB64 && !opts.audio_b64) || isSending) return;
       isSending = true;
       sendBtn.disabled = true;
 
-      addMsg(cleanText, "user");
+      const userLabel = cleanText || (opts.audio_b64 ? "Voice message" : "Luggage photo");
+      addMsg(userLabel + (cleanText && imgB64 ? " [Image attached]" : ""), "user");
+      clearAttachment();
       const pendingBubble = addMsg("Searching Samsonite India...", "bot");
 
       try {
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: sid, message: cleanText })
+          body: JSON.stringify({
+            session_id: sid,
+            message: cleanText,
+            image_b64: imgB64,
+            image_mime: imgMime,
+            audio_b64: opts.audio_b64 || null,
+            audio_mime: opts.audio_mime || null
+          })
         });
         const rawBody = await res.text();
         let data = {};
@@ -1271,7 +1380,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     function submitComposer(e) {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
       const val = (inputEl.value || "").trim();
-      if (!val) return false;
+      if (!val && !pendingImgB64) return false;
       inputEl.value = "";
       send(val);
       return false;
@@ -1295,7 +1404,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 class ChatRequest(BaseModel):
     session_id: str
-    message: str
+    message: str = ""
+    image_b64: Optional[str] = None
+    image_mime: Optional[str] = None
+    audio_b64: Optional[str] = None
+    audio_mime: Optional[str] = None
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -1356,7 +1469,7 @@ async def proxy_image(url: str):
 async def chat_endpoint(req: ChatRequest):
     try:
         msg = (req.message or "").strip()
-        if HARD_OFFTOPIC_RE.search(msg):
+        if msg and HARD_OFFTOPIC_RE.search(msg):
             summary = _cart_summary(req.session_id)
             return {
                 "reply": "I can only assist with Samsonite India luggage, bags, comparisons, cart updates, and official store policies.",
@@ -1368,11 +1481,31 @@ async def chat_endpoint(req: ChatRequest):
         LAST_RESULTS[req.session_id] = []
         chat = get_chat(req.session_id)
 
+        parts = []
+        prompt_text = f"[session_id={req.session_id}] "
+        if msg:
+            prompt_text += msg
+        elif req.image_b64 and not req.audio_b64:
+            prompt_text += "Find similar Samsonite India products matching this image."
+        elif req.audio_b64:
+            prompt_text += "Listen to the customer's voice message, detect their language, and help them in that same language."
+        parts.append(prompt_text)
+
+        if req.image_b64:
+            img_bytes = base64.b64decode(req.image_b64)
+            parts.append(types.Part.from_bytes(data=img_bytes, mime_type=req.image_mime or "image/jpeg"))
+
+        if req.audio_b64:
+            aud_bytes = base64.b64decode(req.audio_b64)
+            parts.append(types.Part.from_bytes(data=aud_bytes, mime_type=req.audio_mime or "audio/webm"))
+
+        payload = parts if len(parts) > 1 else parts[0]
+
         resp = None
         last_err = None
         for attempt in range(4):
             try:
-                resp = chat.send_message(f"[session_id={req.session_id}] {msg}")
+                resp = chat.send_message(payload)
                 break
             except Exception as exc:
                 last_err = exc
@@ -1383,7 +1516,7 @@ async def chat_endpoint(req: ChatRequest):
                 raise
 
         if resp is None:
-            if CATALOG:
+            if CATALOG and msg:
                 search_products(req.session_id, query=msg, limit=4)
                 products = [_serialize_product(x) for x in LAST_RESULTS.get(req.session_id, [])]
                 summary = _cart_summary(req.session_id)
